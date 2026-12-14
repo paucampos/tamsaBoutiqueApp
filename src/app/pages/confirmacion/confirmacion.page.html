@@ -1,31 +1,65 @@
 <ion-content [fullscreen]="true">
   <main class="tienda">
-    @if (tienda.comprobante()) {
+    @if (pedido(); as item) {
+
     <section class="centro">
-      <ion-icon class="estado-icono" name="time-outline" aria-hidden="true"></ion-icon>
+      @switch (item.estado) { @case ('en_revision') {
+      <ion-icon class="estado-icono" name="time-outline" aria-hidden="true" />
+
       <ion-title>Comprobante en revisión</ion-title>
+
       <p class="suave">Confirmaremos el pago cuando el personal verifique la transferencia.</p>
+      } @case ('confirmado') {
+      <ion-icon class="estado-icono" name="checkmark-circle-outline" />
+
+      <ion-title>Pedido confirmado</ion-title>
+
+      <p class="suave">Tu transferencia ha sido verificada.</p>
+      } @case ('rechazado') {
+      <ion-icon class="estado-icono" name="close-circle-outline" />
+
+      <ion-title>Pedido rechazado</ion-title>
+
+      <p class="suave">No fue posible verificar tu transferencia.</p>
+      } }
+
+      <p class="suave">Pedido #{{ item.id.slice(0, 8).toUpperCase() }}</p>
     </section>
 
     <h2>Resumen de tu pedido</h2>
-    @for (linea of tienda.lineas(); track linea.clave) {
-    <p class="fila">
-      <span>{{ linea.producto.nombre }} · {{ linea.color }} · {{ linea.talla }} × {{ linea.cantidad }}</span>
-      <span>{{ clp(linea.producto.precio * linea.cantidad) }}</span>
-    </p>
-    }
-    <p class="fila total"><span>Total</span><strong>{{ clp(tienda.total()) }}</strong></p>
 
+    @for (linea of item.lineas; track linea.clave) {
+    <article class="recuadro">
+      <strong>{{ linea.producto.nombre }}</strong>
+      <p class="suave">{{ linea.color }} · {{ linea.talla }}</p>
+      <p class="fila">
+        <span> {{ linea.cantidad }} × {{ clp(linea.producto.precio) }} </span>
+        <strong> {{ clp(linea.producto.precio * linea.cantidad) }} </strong>
+      </p>
+    </article>
+    }
+
+    <p class="fila suave">
+      <span>Total de unidades</span>
+      <span>{{ item.unidades }}</span>
+    </p>
+
+    <p class="fila total">
+      <span>Total</span>
+      <strong>{{ clp(item.total) }}</strong>
+    </p>
+
+    @if (item.estado !== 'rechazado') {
     <section class="recuadro aviso-live">
       <strong>Retiro en boutique</strong>
-      <p>Una vez confirmado el pago, coordinaremos contigo el día y horario de retiro.</p>
+      <p>Coordinaremos contigo el día y horario de retiro una vez confirmado el pago.</p>
     </section>
-    } @else {
+    } } @else {
     <h1>Estado del pedido</h1>
-    <p>Aún no has enviado un comprobante en esta sesión.</p>
+    <p>No se encontró el pedido solicitado.</p>
     }
 
     <ion-button expand="block" routerLink="/mis-pedidos">Ver mis pedidos</ion-button>
-    <ion-button expand="block" fill="clear" routerLink="/home">Volver al inicio</ion-button>
+    <ion-button expand="block" fill="clear" routerLink="/catalogo">Continuar comprando</ion-button>
   </main>
 </ion-content>

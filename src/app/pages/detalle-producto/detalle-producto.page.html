@@ -1,4 +1,4 @@
-<app-header title="Detalle de producto" backHref="/catalogo" />
+<app-header id="detalle-header" title="Detalle de producto" backHref="/catalogo" showOrders />
 
 <ion-content>
   <main class="tienda">
@@ -10,7 +10,6 @@
     <!-- Información del producto -->
     <h1>{{ item.nombre }}</h1>
     <strong class="precio"> {{ clp(item.precio) }} </strong>
-
     <p class="suave">{{ item.descripcion }}</p>
 
     <!-- Selección de color -->
@@ -44,15 +43,9 @@
       @for (talla of tallas(); track talla.nombre) {
       <ion-button
         size="small"
-        [fill]="
-              tallaSeleccionada()?.nombre === talla.nombre
-                ? 'solid'
-                : 'outline'
-            "
+        [fill]="tallaSeleccionada()?.nombre === talla.nombre ? 'solid' : 'outline'"
         [disabled]="talla.stock <= 0"
-        [attr.aria-pressed]="
-              tallaSeleccionada()?.nombre === talla.nombre
-            "
+        [attr.aria-pressed]="tallaSeleccionada()?.nombre === talla.nombre"
         (click)="seleccionarTalla(talla.nombre)"
       >
         {{ talla.nombre }}
@@ -61,27 +54,69 @@
     </div>
 
     <!-- Disponibilidad -->
-    @if (tallaSeleccionada()) {
+    @if (tallaSeleccionada()) { @if (stockDisponible() > 0) {
     <p class="stock-disponible">
       {{ stockDisponible() }} {{ stockDisponible() === 1 ? 'unidad disponible' : 'unidades disponibles' }}
     </p>
-    } @else if (!tallasConStock()) {
+    } @else {
+    <p class="stock-agotado">No quedan unidades disponibles para agregar.</p>
+    } } @else if (!tallasConStock()) {
     <p class="stock-agotado">Este color se encuentra agotado.</p>
     } @else {
     <p class="suave ayuda-seleccion">Selecciona una talla para consultar su disponibilidad.</p>
     } } @else {
     <p class="suave ayuda-seleccion">Selecciona un color para conocer las tallas disponibles.</p>
+    } @if (tallaSeleccionada() && stockDisponible() > 0) {
+    <div class="cantidad-producto">
+      <p>Cantidad</p>
+
+      <div class="selector-cantidad">
+        <ion-button
+          fill="outline"
+          size="small"
+          aria-label="Disminuir cantidad"
+          [disabled]="cantidad() <= 1"
+          (click)="disminuirCantidad()"
+        >
+          <ion-icon slot="icon-only" name="remove-outline" />
+        </ion-button>
+
+        <span aria-live="polite"> {{ cantidad() }} </span>
+
+        <ion-button
+          fill="outline"
+          size="small"
+          aria-label="Incrementar cantidad"
+          [disabled]="cantidad() >= stockDisponible()"
+          (click)="incrementarCantidad()"
+        >
+          <ion-icon slot="icon-only" name="add-outline" />
+        </ion-button>
+      </div>
+
+      <p class="subtotal-producto">
+        Subtotal:
+        <strong> {{ clp(item.precio * cantidad()) }} </strong>
+      </p>
+    </div>
     }
 
     <!-- Reserva -->
-    @if (tienda.comprobante()) {
-    <ion-button expand="block" routerLink="/confirmacion"> Ver pedido en revisión </ion-button>
-    } @else {
     <ion-button expand="block" [disabled]="!puedeReservar()" (click)="reservar(item)"> Reservar producto </ion-button>
-    } } @else {
+    } @else {
     <p>Este producto no está disponible.</p>
-
     <ion-button routerLink="/catalogo"> Volver al catálogo </ion-button>
     }
   </main>
 </ion-content>
+
+<ion-toast
+  class="tamsa-toast"
+  [class]="toastColor()"
+  [isOpen]="toastAbierto()"
+  [message]="toastMensaje()"
+  [duration]="2500"
+  position="top"
+  positionAnchor="detalle-header"
+  (didDismiss)="toastAbierto.set(false)"
+/>

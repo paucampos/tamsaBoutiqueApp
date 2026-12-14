@@ -1,23 +1,24 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { IonContent, IonButton } from '@ionic/angular';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { IonContent, IonButton, IonIcon, IonToast } from '@ionic/angular';
 
 import { clp, productos, TiendaDemo } from '../../utils/tienda-demo';
 
 import { HeaderComponent } from '../../components/header/header.component';
 import { CarruselImagenesComponent } from '../../components/carrusel-imagenes/carrusel-imagenes.component';
 import { Producto, VarianteProducto } from '../../interfaces/producto.interface';
+import { addIcons } from 'ionicons';
+import { addOutline, removeOutline } from 'ionicons/icons';
 
 @Component({
   selector: 'app-detalle-producto',
   templateUrl: './detalle-producto.page.html',
   styleUrl: './detalle-producto.page.scss',
-  imports: [HeaderComponent, CarruselImagenesComponent, RouterLink, IonButton, IonContent],
+  imports: [IonToast, HeaderComponent, CarruselImagenesComponent, RouterLink, IonButton, IonContent, IonIcon],
 })
 export class DetalleProductoPage {
   private readonly ruta = inject(ActivatedRoute);
-  private readonly router = inject(Router);
 
   private readonly parametros = toSignal(this.ruta.paramMap, {
     initialValue: this.ruta.snapshot.paramMap,
@@ -71,17 +72,38 @@ export class DetalleProductoPage {
     return this.tallas().find((talla) => talla.nombre === seleccion.talla);
   });
 
-  readonly stockDisponible = computed(() => this.tallaSeleccionada()?.stock ?? 0);
+  readonly stockDisponible = computed(() => {
+    const producto = this.producto();
+    const variante = this.varianteSeleccionada();
+    const talla = this.tallaSeleccionada();
+
+    if (!producto || !variante || !talla) {
+      return 0;
+    }
+
+    return this.tienda.obtenerStockDisponible(producto.id, variante.id, talla.nombre);
+  });
 
   readonly puedeReservar = computed(
     () =>
       !!this.varianteSeleccionada() &&
       !!this.tallaSeleccionada() &&
-      this.stockDisponible() > 0 &&
-      !this.tienda.comprobante(),
+      this.cantidad() > 0 &&
+      this.cantidad() <= this.stockDisponible(),
   );
 
+  readonly cantidad = signal(1);
+
+  readonly toastAbierto = signal(false);
+  readonly toastMensaje = signal('');
+  readonly toastColor = signal<'success' | 'danger'>('success');
+
+  constructor() {
+    addIcons({ addOutline, removeOutline });
+  }
+
   seleccionarVariante(variante: VarianteProducto) {
+    this.cantidad.set(1);
     const producto = this.producto();
 
     if (!producto) return;
@@ -100,6 +122,7 @@ export class DetalleProductoPage {
   }
 
   seleccionarTalla(nombre: string) {
+    this.cantidad.set(1);
     const producto = this.producto();
     const variante = this.varianteSeleccionada();
 
@@ -114,7 +137,7 @@ export class DetalleProductoPage {
     });
   }
 
-  reservar(producto: Producto) {
+  reservar(producto: Producto): void {
     const variante = this.varianteSeleccionada();
     const talla = this.tallaSeleccionada();
 
@@ -122,8 +145,28 @@ export class DetalleProductoPage {
       return;
     }
 
-    this.tienda.agregar(producto, talla.nombre, variante.color);
+    const resultado = this.tienda.agregar(producto, variante.id, talla.nombre, this.cantidad());
 
-    void this.router.navigateByUrl('/mis-pedidos');
+    this.toastMensaje.set(resultado.mensaje);
+
+    this.toastColor.set(resultado.exitoso ? 'success' : 'danger');
+
+    this.toastAbierto.set(true);
+
+    if (resultado.exitoso) {
+      this.cantidad.set(1);
+    }
+  }
+
+  incrementarCantidad(): void {
+    if (this.cantidad() < this.stockDisponible()) {
+      this.cantidad.update((cantidad) => cantidad + 1);
+    }
+  }
+
+  disminuirCantidad(): void {
+    if (this.cantidad() > 1) {
+      this.cantidad.update((cantidad) => cantidad - 1);
+    }
   }
 }

@@ -1,5 +1,6 @@
-import { computed, Injectable, signal } from '@angular/core';
+import { computed, effect, Injectable, signal } from '@angular/core';
 import { Producto } from '../interfaces/producto.interface';
+import { LineaReserva, Pedido, ResultadoReserva } from '../interfaces/reserva.interface';
 
 export const productos: Producto[] = [
   {
@@ -13,9 +14,7 @@ export const productos: Producto[] = [
         id: 'negro',
         color: 'Negro',
         hex: '#332b27',
-        imagenes: [
-          'poleras/polera/negro/principal.png'
-        ],
+        imagenes: ['poleras/polera/negro/principal.png'],
         tallas: [
           { nombre: 'S', stock: 5 },
           { nombre: 'M', stock: 8 },
@@ -69,7 +68,7 @@ export const productos: Producto[] = [
     id: 'cinturon',
     nombre: 'Cinturón cuero',
     descripcion: 'Cinturón ajustable de estilo clásico.',
-    precio: 8990,
+    precio: 5990,
     categoria: 'Accesorios',
     variantes: [
       {
@@ -131,14 +130,6 @@ export const productos: Producto[] = [
   },
 ];
 
-type Linea = {
-  clave: string;
-  producto: Producto;
-  talla: string;
-  color: string;
-  cantidad: number;
-};
-
 const formato = new Intl.NumberFormat('es-CL');
 
 export const clp = (valor: number) => '$ ' + formato.format(valor);
@@ -156,41 +147,268 @@ export const foto = (producto: Producto, varianteId?: string): string =>
 
 @Injectable({ providedIn: 'root' })
 export class TiendaDemo {
-  private readonly reserva = signal<Linea[]>([]);
-  readonly lineas = this.reserva.asReadonly();
-  readonly comprobante = signal('');
+  private readonly storageKey = 'tamsa-reservas-v1';
 
+  private readonly reserva = signal<LineaReserva[]>(this.recuperarReservas());
+
+  readonly lineas = this.reserva.asReadonly();
+
+  private readonly pedidosStorageKey = 'tamsa-pedidos-v1';
+
+  private readonly historial = signal<Pedido[]>(this.recuperarPedidos());
+
+  readonly pedidos = this.historial.asReadonly();
   readonly unidades = computed(() => this.lineas().reduce((total, linea) => total + linea.cantidad, 0));
 
   readonly total = computed(() =>
     this.lineas().reduce((total, linea) => total + linea.producto.precio * linea.cantidad, 0),
   );
 
-  agregar(producto: Producto, talla: string, color: string) {
-    if (this.comprobante()) return;
+  constructor() {
+    effect(() => {
+      this.guardarReservas(this.lineas());
+    });
 
-    const clave = `${producto.id}-${talla}-${color}`;
+    effect(() => {
+      this.guardarPedidos(this.pedidos());
+    });
+  }
 
-    if (this.lineas().some((linea) => linea.clave === clave)) {
-      this.cambiarCantidad(clave, 1);
-      return;
+  agregar(producto: Producto, varianteId: string, talla: string, cantidad = 1): ResultadoReserva {
+    if (!Number.isInteger(cantidad) || cantidad <= 0) {
+      return {
+        exitoso: false,
+        mensaje: 'La cantidad seleccionada no es válida.',
+      };
     }
 
-    this.reserva.update((lineas) => [...lineas, { clave, producto, talla, color, cantidad: 1 }]);
+    const productoActual = productos.find((item) => item.id === producto.id);
+
+    const variante = productoActual?.variantes.find((item) => item.id === varianteId);
+
+    const tallaProducto = variante?.tallas.find((item) => item.nombre === talla);
+
+    if (!productoActual || !variante || !tallaProducto) {
+      return {
+        exitoso: false,
+        mensaje: 'La variante seleccionada no existe.',
+      };
+    }
+    const clave = this.generarClave(producto.id, varianteId, talla);
+    const lineaExistente = this.lineas().find((linea) => linea.clave === clave);
+
+    const cantidadActual = lineaExistente?.cantidad ?? 0;
+
+    const stock = this.obtenerStock(
+      producto.id,
+      varianteId,
+      talla,
+    );
+
+    if (cantidadActual + cantidad > stock) {
+      return {
+        exitoso: false,
+        mensaje: 'No hay suficiente stock disponible.',
+      };
+    }
+
+    if (lineaExistente) {
+      this.reserva.update((lineas) =>
+        lineas.map((linea) =>
+          linea.clave === clave
+            ? {
+                ...linea,
+                cantidad: linea.cantidad + cantidad,
+              }
+            : linea,
+        ),
+      );
+    } else {
+      this.reserva.update((lineas) => [
+        ...lineas,
+        {
+          clave,
+          producto: productoActual,
+          varianteId,
+          talla,
+          color: variante.color,
+          cantidad,
+        },
+      ]);
+    }
+
+    return {
+      exitoso: true,
+      mensaje: 'Producto agregado a tu reserva.',
+    };
   }
 
-  cambiarCantidad(clave: string, delta: number) {
-    if (this.comprobante()) return;
+  cambiarCantidad(clave: string, delta: number): ResultadoReserva {
+    const linea = this.lineas().find((item) => item.clave === clave);
+
+    if (!linea) {
+      return {
+        exitoso: false,
+        mensaje: 'El producto no existe en la reserva.',
+      };
+    }
+
+    const nuevaCantidad = linea.cantidad + delta;
+    const stock = this.obtenerStock(linea.producto.id, linea.varianteId, linea.talla);
+
+    if (!Number.isInteger(nuevaCantidad) || nuevaCantidad < 1) {
+      return {
+        exitoso: false,
+        mensaje: 'La cantidad mínima es una unidad.',
+      };
+    }
+
+    if (nuevaCantidad > stock) {
+      return {
+        exitoso: false,
+        mensaje: 'Has alcanzado el stock disponible.',
+      };
+    }
 
     this.reserva.update((lineas) =>
-      lineas.map((linea) =>
-        linea.clave === clave ? { ...linea, cantidad: Math.max(1, linea.cantidad + delta) } : linea,
-      ),
+      lineas.map((item) => (item.clave === clave ? { ...item, cantidad: nuevaCantidad } : item)),
     );
+
+    return {
+      exitoso: true,
+      mensaje: 'Cantidad actualizada.',
+    };
   }
 
-  quitar(clave: string) {
-    if (this.comprobante()) return;
+  quitar(clave: string): ResultadoReserva {
+    if (!this.lineas().some((linea) => linea.clave === clave)) {
+      return {
+        exitoso: false,
+        mensaje: 'El producto no existe en la reserva.',
+      };
+    }
+
     this.reserva.update((lineas) => lineas.filter((linea) => linea.clave !== clave));
+
+    return {
+      exitoso: true,
+      mensaje: 'Producto eliminado de la reserva.',
+    };
+  }
+
+  obtenerStock(productoId: string, varianteId: string, talla: string): number {
+    const stock =
+      productos
+        .find((producto) => producto.id === productoId)
+        ?.variantes.find((variante) => variante.id === varianteId)
+        ?.tallas.find((item) => item.nombre === talla)?.stock ?? 0;
+
+    const comprometido = this.obtenerCantidadComprometida(productoId, varianteId, talla);
+
+    return Math.max(0, stock - comprometido);
+  }
+
+  obtenerCantidadReservada(productoId: string, varianteId: string, talla: string): number {
+    const clave = this.generarClave(productoId, varianteId, talla);
+
+    return this.lineas().find((linea) => linea.clave === clave)?.cantidad ?? 0;
+  }
+
+  obtenerStockDisponible(productoId: string, varianteId: string, talla: string): number {
+    const stock = this.obtenerStock(productoId, varianteId, talla);
+
+    const reservado = this.obtenerCantidadReservada(productoId, varianteId, talla);
+
+    return Math.max(0, stock - reservado);
+  }
+
+  private generarClave(productoId: string, varianteId: string, talla: string): string {
+    return `${productoId}-${varianteId}-${talla}`;
+  }
+
+  private guardarReservas(lineas: LineaReserva[]): void {
+    try {
+      localStorage.setItem(this.storageKey, JSON.stringify(lineas));
+    } catch (error) {
+      console.warn('No fue posible guardar las reservas.', error);
+    }
+  }
+
+  private recuperarReservas(): LineaReserva[] {
+    try {
+      const datos = localStorage.getItem(this.storageKey);
+
+      if (!datos) return [];
+
+      const lineas = JSON.parse(datos);
+
+      return Array.isArray(lineas) ? lineas : [];
+    } catch (error) {
+      console.warn('No fue posible recuperar las reservas.', error);
+
+      return [];
+    }
+  }
+
+  /** Crear un pedido */
+  crearPedido(comprobante: string): Pedido | null {
+    if (!comprobante.trim() || !this.lineas().length) {
+      return null;
+    }
+
+    const pedido: Pedido = {
+      id: crypto.randomUUID(),
+      fecha: new Date().toISOString(),
+      lineas: structuredClone(this.lineas()), // genera una copia independiente de los productos reservados
+      unidades: this.unidades(),
+      total: this.total(),
+      comprobante,
+      estado: 'en_revision',
+    };
+
+    this.historial.update((pedidos) => [pedido, ...pedidos]);
+
+    this.reserva.set([]);
+
+    return pedido;
+  }
+
+  /** Consultar un pedido por ID */
+  obtenerPedido(id: string): Pedido | undefined {
+    return this.pedidos().find((pedido) => pedido.id === id);
+  }
+
+  private guardarPedidos(pedidos: Pedido[]): void {
+    try {
+      localStorage.setItem(this.pedidosStorageKey, JSON.stringify(pedidos));
+    } catch (error) {
+      console.warn('No fue posible guardar los pedidos.', error);
+    }
+  }
+
+  /** Persiste el historial de pedidos */
+  private recuperarPedidos(): Pedido[] {
+    try {
+      const datos = localStorage.getItem(this.pedidosStorageKey);
+
+      if (!datos) return [];
+
+      const pedidos = JSON.parse(datos);
+
+      return Array.isArray(pedidos) ? pedidos : [];
+    } catch (error) {
+      console.warn('No fue posible recuperar los pedidos.', error);
+
+      return [];
+    }
+  }
+
+  /** Controlar el stock de los pedidos realizados */
+  obtenerCantidadComprometida(productoId: string, varianteId: string, talla: string): number {
+    return this.pedidos()
+      .filter((pedido) => pedido.estado !== 'rechazado')
+      .flatMap((pedido) => pedido.lineas)
+      .filter((linea) => linea.producto.id === productoId && linea.varianteId === varianteId && linea.talla === talla)
+      .reduce((total, linea) => total + linea.cantidad, 0);
   }
 }

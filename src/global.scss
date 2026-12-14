@@ -60,6 +60,25 @@ ion-tab-button {
 ion-content {
   --background: var(--tamsa-fondo);
 }
+ion-toast.tamsa-toast {
+  --border-radius: 10px;
+  --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+  &.success {
+    --background: var(--tamsa-marron);
+    --color: #ffffff;
+  }
+
+  &.danger {
+    --background: #a63d40;
+    --color: #ffffff;
+  }
+
+  &::part(message) {
+    font-size: 14px;
+    font-weight: 500;
+  }
+}
 
 .tienda {
   max-width: 540px;
@@ -202,4 +221,34 @@ ion-content {
 }
 .tienda ion-segment-button {
   --color-checked: var(--tamsa-marron);
+}
+.resumen-pedido {
+  margin-block: 16px;
+
+  .linea-pedido {
+    margin-top: 12px;
+  }
+}
+
+.estado-pedido {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 500;
+
+  &.en_revision {
+    background: #f4e8ce;
+    color: #806022;
+  }
+
+  &.confirmado {
+    background: #e3eee4;
+    color: #42734d;
+  }
+
+  &.rechazado {
+    background: #f5e0e0;
+    color: #a63d40;
+  }
 }

@@ -3,6 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { IonContent, IonButton, IonSegment, IonSegmentButton, IonLabel } from '@ionic/angular';
 import { clp, foto, TiendaDemo } from '../../utils/tienda-demo';
 import { HeaderComponent } from '../../components/header/header.component';
+import { EstadoPedido } from '../../interfaces/reserva.interface';
 
 @Component({
   selector: 'app-mis-pedidos',
@@ -23,9 +24,34 @@ export class MisPedidosPage {
     this.archivo.set(input.files?.[0]?.name ?? '');
   }
 
-  enviarComprobante() {
-    if (!this.archivo() || !this.tienda.lineas().length || this.tienda.comprobante()) return;
-    this.tienda.comprobante.set(this.archivo());
-    void this.router.navigateByUrl('/confirmacion');
+  enviarComprobante(): void {
+    if (!this.archivo() || !this.tienda.lineas().length) {
+      return;
+    }
+
+    const pedido = this.tienda.crearPedido(this.archivo());
+
+    if (!pedido) return;
+
+    this.archivo.set('');
+    this.mostrarTransferencia.set(false);
+    this.seccion.set('pedidos');
+
+    void this.router.navigate(['/confirmacion'], {
+      queryParams: {
+        id: pedido.id,
+      },
+    });
+  }
+
+  /** Traduce los estados */
+  obtenerEstado(estado: EstadoPedido): string {
+    const estados: Record<EstadoPedido, string> = {
+      en_revision: 'En revisión',
+      confirmado: 'Confirmado',
+      rechazado: 'Rechazado',
+    };
+
+    return estados[estado];
   }
 }
