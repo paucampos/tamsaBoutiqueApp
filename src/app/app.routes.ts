@@ -36,6 +36,7 @@ export const routes: Routes = [
       },
       {
         path: 'administracion',
+        canActivate: [rolGuard('admin')],
         loadComponent: () => import('./pages/administracion/administracion.page').then((m) => m.AdministracionPage),
       },
     ],
