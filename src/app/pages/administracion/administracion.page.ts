@@ -26,6 +26,7 @@ import { PerfilService } from '../../services/perfil.service';
 import { clp, TiendaDemo } from '../../utils/tienda-demo';
 import { ComprobanteService } from '../../services/comprobante.service';
 import { SafeResourceUrlPipe } from '../../pipes/safe-resource-url.pipe';
+import { AcordeonComponent } from '../../components/acordeon/acordeon.component';
 
 type FiltroPedido = 'todos' | EstadoPedido;
 
@@ -46,6 +47,7 @@ type FiltroPedido = 'todos' | EstadoPedido;
     IonModal,
     SafeResourceUrlPipe,
     IonToast,
+    AcordeonComponent,
   ],
 })
 export class AdministracionPage {

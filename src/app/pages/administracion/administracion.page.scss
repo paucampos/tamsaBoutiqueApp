@@ -54,10 +54,6 @@
     margin: 16px 0;
   }
 
-  .pedido-admin {
-    margin-bottom: 20px;
-  }
-
   .encabezado-pedido {
     flex-wrap: wrap;
     gap: 8px;
@@ -199,6 +195,10 @@
       overflow-wrap: anywhere;
       margin-bottom: 0;
     }
+  }
+
+  .pedido-admin {
+    margin-bottom: 20px;
   }
 }
 

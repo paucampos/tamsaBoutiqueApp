@@ -1,0 +1,15 @@
+<ion-accordion-group>
+  <ion-accordion [value]="identificador()">
+
+    <ion-item slot="header" lines="none">
+      <div class="acordeon-encabezado">
+        <ng-content select="[acordeon-header]" />
+      </div>
+    </ion-item>
+
+    <div slot="content" class="acordeon-contenido">
+      <ng-content select="[acordeon-content]" />
+    </div>
+
+  </ion-accordion>
+</ion-accordion-group>

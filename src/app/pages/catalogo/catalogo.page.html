@@ -16,9 +16,9 @@
     </ion-searchbar>
 
     <!-- Filtros por categoría -->
-    <ion-segment [value]="categoria()" [scrollable]="true" (ionChange)="filtrar($event.detail.value?.toString())">
+    <ion-segment mode="ios" [value]="categoria()" [scrollable]="true" (ionChange)="filtrar($event.detail.value?.toString())">
       @for (opcion of categorias; track opcion) {
-      <ion-segment-button [value]="opcion">
+      <ion-segment-button mode="ios" [value]="opcion">
         <ion-label>{{ opcion }}</ion-label>
       </ion-segment-button>
       }

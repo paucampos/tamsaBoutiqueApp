@@ -1,0 +1,40 @@
+:host {
+  display: block;
+  margin-bottom: 16px;
+
+  ion-accordion-group {
+    border: 1px solid var(--tamsa-borde);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  ion-accordion {
+    background: #ffffff;
+  }
+
+  ion-item {
+    --background: #ffffff;
+    --color: var(--tamsa-texto);
+    --padding-start: 16px;
+    --inner-padding-end: 12px;
+    --min-height: 80px;
+    --border-width: 0;
+  }
+
+  .acordeon-encabezado {
+    width: 100%;
+    min-width: 0;
+    padding: 14px 8px 14px 0;
+  }
+
+  .acordeon-contenido {
+    padding: 16px;
+    border-top: 1px solid var(--tamsa-borde);
+  }
+
+  ion-accordion.accordion-expanded {
+    ion-item {
+      --background: var(--tamsa-rosa);
+    }
+  }
+}
