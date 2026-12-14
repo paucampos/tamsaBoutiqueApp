@@ -21,7 +21,13 @@
       <ion-title>Pedido rechazado</ion-title>
 
       <p class="suave">No fue posible verificar tu transferencia.</p>
-      } }
+
+      @if (item.motivoRechazo) {
+      <section class="recuadro motivo-rechazo">
+        <strong>Motivo del rechazo</strong>
+        <p>{{ item.motivoRechazo }}</p>
+      </section>
+      } } }
 
       <p class="suave">Pedido #{{ item.id.slice(0, 8).toUpperCase() }}</p>
     </section>
@@ -49,10 +55,20 @@
       <strong>{{ clp(item.total) }}</strong>
     </p>
 
-    @if (item.estado !== 'rechazado') {
+    @if (item.estado === 'confirmado') {
     <section class="recuadro aviso-live">
       <strong>Retiro en boutique</strong>
-      <p>Coordinaremos contigo el día y horario de retiro una vez confirmado el pago.</p>
+      <p>Tu pago ha sido confirmado. Coordinaremos contigo el día y horario de retiro.</p>
+    </section>
+    } @else if (item.estado === 'en_revision') {
+    <section class="recuadro aviso-live">
+      <strong>Esperando confirmación</strong>
+      <p>Podrás coordinar el retiro de tus productos una vez verificada la transferencia.</p>
+    </section>
+    } @else {
+    <section class="recuadro">
+      <strong>¿Qué puedes hacer?</strong>
+      <p>Puedes realizar una nueva reserva desde el catálogo y adjuntar un comprobante válido.</p>
     </section>
     } } @else {
     <h1>Estado del pedido</h1>

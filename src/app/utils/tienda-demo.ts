@@ -1,6 +1,6 @@
 import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { Producto } from '../interfaces/producto.interface';
-import { LineaReserva, Pedido, ResultadoReserva } from '../interfaces/reserva.interface';
+import { EstadoPedido, LineaReserva, Pedido, ResultadoReserva } from '../interfaces/reserva.interface';
 import { PerfilService } from '../services/perfil.service';
 import { Comprobante } from '../interfaces/comprobante.interface';
 
@@ -406,6 +406,82 @@ export class TiendaDemo {
   /** Consultar un pedido por ID */
   obtenerPedido(id: string): Pedido | undefined {
     return this.pedidos().find((pedido) => pedido.id === id);
+  }
+
+  /** Permite al administrador resolver un pedido pendiente. */
+  actualizarEstadoPedido(id: string, estado: Exclude<EstadoPedido, 'en_revision'>, motivo = ''): ResultadoReserva {
+    if (!this.perfilService.esAdmin()) {
+      return {
+        exitoso: false,
+        mensaje: 'No tienes permisos para revisar pedidos.',
+      };
+    }
+
+    const pedido = this.obtenerPedido(id);
+
+    if (!pedido) {
+      return {
+        exitoso: false,
+        mensaje: 'El pedido no existe.',
+      };
+    }
+
+    if (pedido.estado !== 'en_revision') {
+      return {
+        exitoso: false,
+        mensaje: 'Este pedido ya fue revisado.',
+      };
+    }
+
+    if (estado !== 'confirmado' && estado !== 'rechazado') {
+      return {
+        exitoso: false,
+        mensaje: 'El estado seleccionado no es válido.',
+      };
+    }
+
+    if (estado === 'confirmado' && !pedido.comprobanteId) {
+      return {
+        exitoso: false,
+        mensaje: 'El pedido no tiene un comprobante disponible.',
+      };
+    }
+
+    if (estado === 'rechazado' && !motivo.trim()) {
+      return {
+        exitoso: false,
+        mensaje: 'Debes indicar el motivo del rechazo.',
+      };
+    }
+
+    const pedidoActualizado: Pedido = {
+      ...pedido,
+      estado,
+      fechaRevision: new Date().toISOString(),
+      administradorId: this.perfilService.perfilActivo().id,
+      motivoRechazo: estado === 'rechazado' ? motivo.trim() : undefined,
+    };
+
+    const pedidosActualizados = this.pedidos().map((item) => (item.id === id ? pedidoActualizado : item));
+
+    try {
+      localStorage.setItem(this.pedidosStorageKey, JSON.stringify(pedidosActualizados));
+    } catch (error) {
+      console.error('No fue posible actualizar el pedido.', error);
+
+      return {
+        exitoso: false,
+        mensaje: 'No fue posible guardar los cambios.',
+      };
+    }
+
+    this.historial.set(pedidosActualizados);
+
+    return {
+      exitoso: true,
+      mensaje:
+        estado === 'confirmado' ? 'Pedido confirmado correctamente.' : 'Pedido rechazado. El stock ha sido liberado.',
+    };
   }
 
   private guardarPedidos(pedidos: Pedido[]): void {

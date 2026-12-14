@@ -154,6 +154,52 @@
     color: var(--tamsa-marron);
     margin-bottom: 12px;
   }
+
+  .acciones-revision {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 16px;
+
+    ion-button {
+      margin: 0;
+      font-size: 12px;
+    }
+
+    ion-button[color='danger'] {
+      --color: #b3261e;
+      --border-color: #b3261e;
+    }
+  }
+
+  .resultado-revision {
+    border-top: 1px solid var(--tamsa-borde);
+    margin-top: 16px;
+    padding-top: 16px;
+
+    strong {
+      font-size: 13px;
+    }
+
+    p {
+      font-size: 12px;
+      line-height: 1.5;
+      margin: 6px 0;
+    }
+  }
+
+  .motivo-rechazo {
+    background: #f8e4e4;
+    color: #a53b3b;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 12px;
+
+    p {
+      overflow-wrap: anywhere;
+      margin-bottom: 0;
+    }
+  }
 }
 
 ion-modal {

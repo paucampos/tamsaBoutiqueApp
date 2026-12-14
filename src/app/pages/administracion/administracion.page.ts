@@ -9,6 +9,8 @@ import {
   IonIcon,
   IonTitle,
   IonModal,
+  IonToast,
+  AlertController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
@@ -19,7 +21,7 @@ import {
   clipboardOutline,
 } from 'ionicons/icons';
 import { HeaderComponent } from '../../components/header/header.component';
-import { EstadoPedido } from '../../interfaces/reserva.interface';
+import { EstadoPedido, Pedido } from '../../interfaces/reserva.interface';
 import { PerfilService } from '../../services/perfil.service';
 import { clp, TiendaDemo } from '../../utils/tienda-demo';
 import { ComprobanteService } from '../../services/comprobante.service';
@@ -43,13 +45,18 @@ type FiltroPedido = 'todos' | EstadoPedido;
     IonIcon,
     IonModal,
     SafeResourceUrlPipe,
+    IonToast,
   ],
 })
 export class AdministracionPage {
   readonly tienda = inject(TiendaDemo);
   readonly perfilService = inject(PerfilService);
   private readonly comprobanteService = inject(ComprobanteService);
+  private readonly alertController = inject(AlertController);
 
+  readonly toastAbierto = signal(false);
+  readonly toastMensaje = signal('');
+  readonly toastColor = signal<'success' | 'danger'>('success');
   readonly modalAbierto = signal(false);
   readonly cargandoComprobante = signal(false);
   readonly errorComprobante = signal('');
@@ -171,5 +178,109 @@ export class AdministracionPage {
       URL.revokeObjectURL(url);
       this.urlComprobante.set(null);
     }
+  }
+
+  async confirmarPedido(pedido: Pedido): Promise<void> {
+    if (!this.perfilService.esAdmin() || pedido.estado !== 'en_revision') {
+      return;
+    }
+
+    if (!pedido.comprobanteId) {
+      this.mostrarToast('El pedido no tiene un comprobante disponible.', false);
+      return;
+    }
+
+    try {
+      const comprobante = await this.comprobanteService.obtener(pedido.comprobanteId);
+
+      if (!comprobante) {
+        this.mostrarToast('No se encontró el archivo del comprobante.', false);
+        return;
+      }
+    } catch {
+      this.mostrarToast('No fue posible recuperar el comprobante.', false);
+      return;
+    }
+
+    const alert = await this.alertController.create({
+      header: 'Confirmar pedido',
+      message: `¿Confirmas que verificaste el abono de ${this.clp(pedido.total)} correspondiente a este pedido?`,
+      cssClass: 'tamsa-alert',
+      buttons: [
+        {
+          text: 'Cancelar',
+          role: 'cancel',
+        },
+        {
+          text: 'Confirmar',
+          handler: () => {
+            this.procesarPedido(pedido.id, 'confirmado');
+          },
+        },
+      ],
+    });
+
+    await alert.present();
+  }
+
+  async rechazarPedido(pedido: Pedido): Promise<void> {
+    if (!this.perfilService.esAdmin() || pedido.estado !== 'en_revision') {
+      return;
+    }
+
+    const alert = await this.alertController.create({
+      header: 'Rechazar pedido',
+      message: 'Indica el motivo del rechazo. Los productos volverán a estar disponibles.',
+      cssClass: 'tamsa-alert',
+      inputs: [
+        {
+          name: 'motivo',
+          type: 'textarea',
+          placeholder: 'Motivo del rechazo',
+          attributes: {
+            maxlength: 250,
+            'aria-label': 'Motivo del rechazo',
+          },
+        },
+      ],
+      buttons: [
+        {
+          text: 'Cancelar',
+          role: 'cancel',
+        },
+        {
+          text: 'Rechazar',
+          role: 'destructive',
+          handler: (datos) => {
+            const motivo = datos.motivo?.trim() ?? '';
+
+            if (!motivo) {
+              this.mostrarToast('Debes ingresar el motivo del rechazo.', false);
+
+              // Mantiene abierta la alerta.
+              return false;
+            }
+
+            this.procesarPedido(pedido.id, 'rechazado', motivo);
+
+            return true;
+          },
+        },
+      ],
+    });
+
+    await alert.present();
+  }
+
+  private procesarPedido(id: string, estado: 'confirmado' | 'rechazado', motivo = ''): void {
+    const resultado = this.tienda.actualizarEstadoPedido(id, estado, motivo);
+
+    this.mostrarToast(resultado.mensaje, resultado.exitoso);
+  }
+
+  private mostrarToast(mensaje: string, exitoso: boolean): void {
+    this.toastMensaje.set(mensaje);
+    this.toastColor.set(exitoso ? 'success' : 'danger');
+    this.toastAbierto.set(true);
   }
 }

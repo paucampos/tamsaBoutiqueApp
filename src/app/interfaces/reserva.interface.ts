@@ -26,4 +26,9 @@ export interface Pedido {
   comprobanteId?: string;
   usuarioId?: string;
   estado: EstadoPedido;
+
+  // Información de revisión
+  fechaRevision?: string;
+  administradorId?: string;
+  motivoRechazo?: string;
 }

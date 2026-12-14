@@ -102,6 +102,36 @@
         Este pedido fue generado en una versión anterior. El archivo original no está disponible.
       </p>
       }
+
+      <!-- Acciones de revisión -->
+      @if (pedido.estado === 'en_revision') {
+      <div class="acciones-revision">
+        <ion-button expand="block" fill="outline" color="danger" (click)="rechazarPedido(pedido)">
+          <ion-icon slot="start" name="close-circle-outline" />
+          Rechazar
+        </ion-button>
+
+        <ion-button expand="block" [disabled]="!pedido.comprobanteId" (click)="confirmarPedido(pedido)">
+          <ion-icon slot="start" name="checkmark-circle-outline" />
+          Confirmar
+        </ion-button>
+      </div>
+      } @else {
+      <section class="resultado-revision">
+        <strong>Información de revisión</strong>
+
+        @if (pedido.fechaRevision) {
+        <p class="suave">Fecha: {{ pedido.fechaRevision | date:'dd/MM/yyyy HH:mm' }}</p>
+        } @if (pedido.administradorId) {
+        <p class="suave">Revisado por: {{ pedido.administradorId }}</p>
+        } @if (pedido.motivoRechazo) {
+        <div class="motivo-rechazo">
+          <strong>Motivo del rechazo</strong>
+          <p>{{ pedido.motivoRechazo }}</p>
+        </div>
+        }
+      </section>
+      }
     </article>
     } @empty {
 
@@ -125,54 +155,39 @@
 </ion-content>
 
 <!-- Modal -->
-
-<ion-modal
-  [isOpen]="modalAbierto()"
-  (didDismiss)="limpiarComprobante()"
-  (ionModalDidDismiss)="modalAbierto.set(false)"
->
+<ion-modal [isOpen]="modalAbierto()" (didDismiss)="limpiarComprobante()" (ionModalDidDismiss)="modalAbierto.set(false)">
   <ng-template>
     <ion-content class="modal-comprobante">
       <section class="contenido-modal">
         <div class="fila encabezado-modal">
           <h2>Comprobante de transferencia</h2>
 
-          <ion-button
-            fill="clear"
-            (click)="cerrarComprobante()"
-          >
-            Cerrar
-          </ion-button>
+          <ion-button fill="clear" (click)="cerrarComprobante()"> Cerrar </ion-button>
         </div>
 
         @if (cargandoComprobante()) {
-          <p class="suave">
-            Cargando comprobante...
-          </p>
+        <p class="suave">Cargando comprobante...</p>
         } @else if (errorComprobante()) {
-          <p class="error-comprobante" role="alert">
-            {{ errorComprobante() }}
-          </p>
+        <p class="error-comprobante" role="alert">{{ errorComprobante() }}</p>
         } @else if (urlComprobante(); as url) {
-          <p class="suave nombre-archivo">
-            {{ nombreComprobante() }}
-          </p>
+        <p class="suave nombre-archivo">{{ nombreComprobante() }}</p>
 
-          @if (tipoComprobante().startsWith('image/')) {
-            <img
-              [src]="url"
-              [alt]="'Comprobante ' + nombreComprobante()"
-              class="vista-comprobante"
-            />
-          } @else if (tipoComprobante() === 'application/pdf') {
-            <iframe
-              [src]="url | safeResourceUrl"
-              title="Comprobante en PDF"
-              class="vista-pdf"
-            ></iframe>
-          }
-        }
+        @if (tipoComprobante().startsWith('image/')) {
+        <img [src]="url" [alt]="'Comprobante ' + nombreComprobante()" class="vista-comprobante" />
+        } @else if (tipoComprobante() === 'application/pdf') {
+        <iframe [src]="url | safeResourceUrl" title="Comprobante en PDF" class="vista-pdf"></iframe>
+        } }
       </section>
     </ion-content>
   </ng-template>
 </ion-modal>
+
+<ion-toast
+  class="tamsa-toast"
+  [class]="toastColor()"
+  [isOpen]="toastAbierto()"
+  [message]="toastMensaje()"
+  [duration]="3000"
+  position="top"
+  (didDismiss)="toastAbierto.set(false)"
+/>
