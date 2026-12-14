@@ -1,4 +1,4 @@
-import { Producto } from "./producto.interface";
+import { Producto } from './producto.interface';
 
 export interface LineaReserva {
   clave: string;
@@ -14,10 +14,7 @@ export interface ResultadoReserva {
   mensaje: string;
 }
 
-export type EstadoPedido =
-  | 'en_revision'
-  | 'confirmado'
-  | 'rechazado';
+export type EstadoPedido = 'en_revision' | 'confirmado' | 'rechazado';
 
 export interface Pedido {
   id: string;
@@ -26,5 +23,7 @@ export interface Pedido {
   unidades: number;
   total: number;
   comprobante: string;
+  comprobanteId?: string;
+  usuarioId?: string;
   estado: EstadoPedido;
 }

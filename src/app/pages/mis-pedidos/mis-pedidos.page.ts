@@ -4,6 +4,8 @@ import { IonContent, IonButton, IonSegment, IonSegmentButton, IonLabel } from '@
 import { clp, foto, TiendaDemo } from '../../utils/tienda-demo';
 import { HeaderComponent } from '../../components/header/header.component';
 import { EstadoPedido } from '../../interfaces/reserva.interface';
+import { ComprobanteService } from '../../services/comprobante.service';
+import { PerfilService } from '../../services/perfil.service';
 
 @Component({
   selector: 'app-mis-pedidos',
@@ -13,34 +15,79 @@ import { EstadoPedido } from '../../interfaces/reserva.interface';
 export class MisPedidosPage {
   private readonly router = inject(Router);
   readonly tienda = inject(TiendaDemo);
+  private readonly comprobanteService = inject(ComprobanteService);
+  private readonly perfilService = inject(PerfilService);
   readonly seccion = signal<'reserva' | 'pedidos'>('reserva');
   readonly mostrarTransferencia = signal(false);
-  readonly archivo = signal('');
+  readonly archivo = signal<File | null>(null);
   readonly clp = clp;
   readonly foto = foto;
 
-  seleccionarArchivo(evento: Event) {
-    const input = evento.target as HTMLInputElement;
-    this.archivo.set(input.files?.[0]?.name ?? '');
-  }
+  readonly enviando = signal(false);
+  readonly errorComprobante = signal('');
 
-  enviarComprobante(): void {
-    if (!this.archivo() || !this.tienda.lineas().length) {
+  seleccionarArchivo(evento: Event): void {
+    const input = evento.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+
+    this.archivo.set(null);
+    this.errorComprobante.set('');
+
+    if (!archivo) {
       return;
     }
 
-    const pedido = this.tienda.crearPedido(this.archivo());
+    const error = this.comprobanteService.validarArchivo(archivo);
 
-    if (!pedido) return;
+    if (error) {
+      this.errorComprobante.set(error);
+      input.value = '';
+      return;
+    }
 
-    this.cancelarTransferencia();
-    this.seccion.set('pedidos');
+    this.archivo.set(archivo);
+  }
 
-    void this.router.navigate(['/confirmacion'], {
-      queryParams: {
-        id: pedido.id,
-      },
-    });
+  async enviarComprobante(): Promise<void> {
+    const archivo = this.archivo();
+
+    if (!archivo || !this.tienda.lineas().length || this.enviando() || !this.perfilService.esUsuario()) {
+      return;
+    }
+
+    this.enviando.set(true);
+    this.errorComprobante.set('');
+
+    try {
+      const comprobante = await this.comprobanteService.guardar(archivo);
+
+      const pedido = this.tienda.crearPedido(comprobante);
+
+      if (!pedido) {
+        await this.comprobanteService.eliminar(comprobante.id);
+
+        this.errorComprobante.set('No fue posible generar el pedido. Intenta nuevamente.');
+
+        return;
+      }
+
+      this.cancelarTransferencia();
+      this.seccion.set('pedidos');
+
+      void this.router.navigate(['/confirmacion'], {
+        queryParams: {
+          id: pedido.id,
+        },
+      });
+    } catch (error) {
+      console.error('Error al guardar el comprobante.', error);
+
+      this.errorComprobante.set(
+        'No fue posible guardar el comprobante. Verifica el espacio disponible e intenta nuevamente.',
+      );
+    } finally {
+      this.enviando.set(false);
+    }
   }
 
   /** Traduce los estados */
@@ -55,17 +102,22 @@ export class MisPedidosPage {
   }
 
   cambiarSeccion(valor: string | number | undefined): void {
+    if (this.enviando()) return;
+
     this.cancelarTransferencia();
 
     this.seccion.set(valor === 'pedidos' ? 'pedidos' : 'reserva');
   }
 
   cancelarTransferencia(): void {
-    this.archivo.set('');
+    this.archivo.set(null);
+    this.errorComprobante.set('');
     this.mostrarTransferencia.set(false);
   }
 
   quitarProducto(clave: string): void {
+    if (this.enviando()) return;
+
     const resultado = this.tienda.quitar(clave);
 
     if (resultado.exitoso) {
@@ -74,6 +126,8 @@ export class MisPedidosPage {
   }
 
   cambiarCantidad(clave: string, delta: number): void {
+    if (this.enviando()) return;
+
     const resultado = this.tienda.cambiarCantidad(clave, delta);
 
     if (resultado.exitoso) {

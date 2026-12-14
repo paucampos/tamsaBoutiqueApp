@@ -2,7 +2,7 @@
 
 <ion-content>
   <main class="tienda">
-    <ion-segment [value]="seccion()" (ionChange)="cambiarSeccion($event.detail.value)">
+    <ion-segment [value]="seccion()" [disabled]="enviando()" (ionChange)="cambiarSeccion($event.detail.value)">
       <ion-segment-button value="reserva">
         <ion-label> Mi reserva ({{ tienda.unidades() }}) </ion-label>
       </ion-segment-button>
@@ -23,10 +23,7 @@
 
       @for (linea of pedido.lineas; track linea.clave) {
       <article class="linea-pedido">
-        <div
-          class="foto-prenda"
-          [style.background-image]="foto(linea.producto, linea.varianteId)"
-        ></div>
+        <div class="foto-prenda" [style.background-image]="foto(linea.producto, linea.varianteId)"></div>
 
         <div>
           <strong>{{ linea.producto.nombre }}</strong>
@@ -72,10 +69,7 @@
     <!-- Productos de la reserva activa -->
     @for (linea of tienda.lineas(); track linea.clave) {
     <article class="linea-pedido">
-      <div
-        class="foto-prenda"
-        [style.background-image]="foto(linea.producto, linea.varianteId)"
-      ></div>
+      <div class="foto-prenda" [style.background-image]="foto(linea.producto, linea.varianteId)"></div>
 
       <div>
         <strong>{{ linea.producto.nombre }}</strong>
@@ -87,7 +81,7 @@
             fill="clear"
             size="small"
             aria-label="Reducir cantidad"
-            [disabled]="linea.cantidad <= 1"
+            [disabled]="linea.cantidad <= 1 || enviando()"
             (click)="cambiarCantidad(linea.clave, -1)"
           >
             −
@@ -104,14 +98,14 @@
                     linea.producto.id,
                     linea.varianteId,
                     linea.talla
-                  )
+                  ) || enviando()
                 "
             (click)="cambiarCantidad(linea.clave, 1)"
           >
             +
           </ion-button>
 
-          <ion-button fill="clear" size="small" (click)="quitarProducto(linea.clave)"> Quitar </ion-button>
+          <ion-button fill="clear" size="small" [disabled]="enviando()" (click)="quitarProducto(linea.clave)"> Quitar </ion-button>
         </div>
 
         <strong> {{ clp(linea.producto.precio * linea.cantidad) }} </strong>
@@ -126,19 +120,66 @@
     <p class="fila total"><span>Total</span><strong>{{ clp(tienda.total()) }}</strong></p>
 
     <!-- Transferencia bancaria -->
+
     @if (mostrarTransferencia()) {
-    <section class="recuadro aviso-live">
+    <section class="recuadro transferencia">
       <h2>Transferencia bancaria</h2>
-      <p>Selecciona una imagen o PDF de prueba para simular el envío del comprobante.</p>
-      <label for="comprobante">Comprobante</label>
-      <input id="comprobante" type="file" accept="image/*,.pdf" (change)="seleccionarArchivo($event)">
+
+      <p class="suave">Realiza la transferencia y adjunta el comprobante para que la tienda pueda revisar tu pedido.</p>
+
+      <!-- Datos bancarios ficticios -->
+      <div class="datos-transferencia">
+        <h3>Datos de transferencia</h3>
+
+        <p><strong>Titular:</strong> TamSa Boutique</p>
+        <p><strong>Banco:</strong> Banco de demostración</p>
+        <p><strong>Tipo de cuenta:</strong> Cuenta corriente</p>
+        <p><strong>Número de cuenta:</strong> 000000000</p>
+        <p><strong>RUT:</strong> XX.XXX.XXX-X</p>
+        <p><strong>Correo:</strong> pagos@example.com</p>
+      </div>
+
+      <p class="aviso-transferencia">Datos ficticios para demostración. No realizar transferencias reales.</p>
+
+      <p class="fila total">
+        <span>Monto a transferir</span>
+        <strong>{{ clp(tienda.total()) }}</strong>
+      </p>
+
+      <div class="adjuntar-comprobante">
+        <label for="comprobante"> Comprobante de transferencia </label>
+
+        <p class="suave">Formatos JPG, PNG o PDF. Máximo 5 MB.</p>
+
+        <input
+          id="comprobante"
+          type="file"
+          accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+          [disabled]="enviando()"
+          (change)="seleccionarArchivo($event)"
+        />
+
+        @if (archivo(); as seleccionado) {
+        <div class="archivo-seleccionado">
+          <strong>{{ seleccionado.name }}</strong>
+
+          <span class="suave"> Archivo seleccionado correctamente. </span>
+        </div>
+        } @if (errorComprobante()) {
+        <p class="error-comprobante" role="alert">{{ errorComprobante() }}</p>
+        }
+      </div>
     </section>
 
-    <ion-button expand="block" [disabled]="!archivo()" (click)="enviarComprobante()">Enviar Comprobante</ion-button>
-    <ion-button expand="block" fill="clear" (click)="cancelarTransferencia()">Volver a mi reserva</ion-button>
+    <ion-button expand="block" [disabled]="!archivo() || enviando()" (click)="enviarComprobante()">
+      {{ enviando() ? 'Guardando comprobante...' : 'Enviar comprobante' }}
+    </ion-button>
+
+    <ion-button expand="block" fill="clear" [disabled]="enviando()" (click)="cancelarTransferencia()">
+      Volver a mi reserva
+    </ion-button>
     } @else {
-    <ion-button expand="block" (click)="mostrarTransferencia.set(true)">Continuar a transferencia</ion-button>
-    }
-  }
+    <ion-button expand="block" (click)="mostrarTransferencia.set(true)"> Continuar a transferencia </ion-button>
+    } }
   </main>
 </ion-content>

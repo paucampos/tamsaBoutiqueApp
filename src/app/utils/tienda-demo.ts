@@ -1,6 +1,8 @@
-import { computed, effect, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { Producto } from '../interfaces/producto.interface';
 import { LineaReserva, Pedido, ResultadoReserva } from '../interfaces/reserva.interface';
+import { PerfilService } from '../services/perfil.service';
+import { Comprobante } from '../interfaces/comprobante.interface';
 
 export const productos: Producto[] = [
   {
@@ -148,6 +150,7 @@ export const foto = (producto: Producto, varianteId?: string): string =>
 @Injectable({ providedIn: 'root' })
 export class TiendaDemo {
   private readonly storageKey = 'tamsa-reservas-v1';
+  private readonly perfilService = inject(PerfilService);
 
   private readonly reserva = signal<LineaReserva[]>(this.recuperarReservas());
 
@@ -175,6 +178,13 @@ export class TiendaDemo {
   }
 
   agregar(producto: Producto, varianteId: string, talla: string, cantidad = 1): ResultadoReserva {
+    if (!this.perfilService.esUsuario()) {
+      return {
+        exitoso: false,
+        mensaje: 'Esta acción solo está disponible para clientes.',
+      };
+    }
+
     if (!Number.isInteger(cantidad) || cantidad <= 0) {
       return {
         exitoso: false,
@@ -199,11 +209,7 @@ export class TiendaDemo {
 
     const cantidadActual = lineaExistente?.cantidad ?? 0;
 
-    const stock = this.obtenerStock(
-      producto.id,
-      varianteId,
-      talla,
-    );
+    const stock = this.obtenerStock(producto.id, varianteId, talla);
 
     if (cantidadActual + cantidad > stock) {
       return {
@@ -244,6 +250,13 @@ export class TiendaDemo {
   }
 
   cambiarCantidad(clave: string, delta: number): ResultadoReserva {
+    if (!this.perfilService.esUsuario()) {
+      return {
+        exitoso: false,
+        mensaje: 'Esta acción solo está disponible para clientes.',
+      };
+    }
+
     const linea = this.lineas().find((item) => item.clave === clave);
 
     if (!linea) {
@@ -281,6 +294,13 @@ export class TiendaDemo {
   }
 
   quitar(clave: string): ResultadoReserva {
+    if (!this.perfilService.esUsuario()) {
+      return {
+        exitoso: false,
+        mensaje: 'Esta acción solo está disponible para clientes.',
+      };
+    }
+
     if (!this.lineas().some((linea) => linea.clave === clave)) {
       return {
         exitoso: false,
@@ -350,24 +370,34 @@ export class TiendaDemo {
     }
   }
 
-  /** Crear un pedido */
-  crearPedido(comprobante: string): Pedido | null {
-    if (!comprobante.trim() || !this.lineas().length) {
+  /** Crear un pedido, si falla el almacenamiento del pedido, no elimina los productos de la reserva activa */
+  crearPedido(comprobante: Comprobante): Pedido | null {
+    if (!this.perfilService.esUsuario() || !comprobante.id || !comprobante.nombre.trim() || !this.lineas().length) {
       return null;
     }
 
     const pedido: Pedido = {
       id: crypto.randomUUID(),
       fecha: new Date().toISOString(),
-      lineas: structuredClone(this.lineas()), // genera una copia independiente de los productos reservados
+      lineas: structuredClone(this.lineas()),
       unidades: this.unidades(),
       total: this.total(),
-      comprobante,
+      comprobante: comprobante.nombre,
+      comprobanteId: comprobante.id,
+      usuarioId: this.perfilService.perfilActivo().id,
       estado: 'en_revision',
     };
 
-    this.historial.update((pedidos) => [pedido, ...pedidos]);
+    const pedidosActualizados = [pedido, ...this.pedidos()];
 
+    try {
+      localStorage.setItem(this.pedidosStorageKey, JSON.stringify(pedidosActualizados));
+    } catch (error) {
+      console.warn('No fue posible guardar el pedido.', error);
+      return null;
+    }
+
+    this.historial.set(pedidosActualizados);
     this.reserva.set([]);
 
     return pedido;
