@@ -178,7 +178,7 @@
         @if (tipoComprobante().startsWith('image/')) {
         <img [src]="url" [alt]="'Comprobante ' + nombreComprobante()" class="vista-comprobante" />
         } @else if (tipoComprobante() === 'application/pdf') {
-        <iframe [src]="url | safeResourceUrl" title="Comprobante en PDF" class="vista-pdf"></iframe>
+          <app-visor-pdf [url]="url" />
         } }
       </section>
     </ion-content>

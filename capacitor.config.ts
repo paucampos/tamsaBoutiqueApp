@@ -1,9 +1,9 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'io.ionic.starter',
-  appName: 'tamsa',
-  webDir: 'www'
+  appId: 'cl.tamsaboutique.app',
+  appName: 'TamSa Boutique',
+  webDir: 'www',
 };
 
 export default config;

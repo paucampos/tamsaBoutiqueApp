@@ -1,0 +1,34 @@
+<section class="visor-pdf">
+  @if (cargando()) {
+    <p class="suave mensaje">Cargando documento...</p>
+  }
+
+  @if (error()) {
+    <p class="error-pdf" role="alert">
+      {{ error() }}
+    </p>
+  }
+
+  <div class="contenedor-pdf" [hidden]="cargando() || !!error()">
+    <canvas #canvas></canvas>
+  </div>
+
+  @if (totalPaginas() > 1) {
+    <div class="controles-pdf">
+      <ion-button fill="outline" size="small" [disabled]="cargando() || paginaActual() <= 1" (click)="paginaAnterior()">
+        Anterior
+      </ion-button>
+
+      <span> {{ paginaActual() }} de {{ totalPaginas() }} </span>
+
+      <ion-button
+        fill="outline"
+        size="small"
+        [disabled]="cargando() || paginaActual() >= totalPaginas()"
+        (click)="paginaSiguiente()"
+      >
+        Siguiente
+      </ion-button>
+    </div>
+  }
+</section>

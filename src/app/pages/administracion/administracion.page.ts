@@ -25,8 +25,8 @@ import { EstadoPedido, Pedido } from '../../interfaces/reserva.interface';
 import { PerfilService } from '../../services/perfil.service';
 import { clp, TiendaDemo } from '../../utils/tienda-demo';
 import { ComprobanteService } from '../../services/comprobante.service';
-import { SafeResourceUrlPipe } from '../../pipes/safe-resource-url.pipe';
 import { AcordeonComponent } from '../../components/acordeon/acordeon.component';
+import { VisorPdfComponent } from '../../components/visor-pdf/visor-pdf.component';
 
 type FiltroPedido = 'todos' | EstadoPedido;
 
@@ -45,9 +45,9 @@ type FiltroPedido = 'todos' | EstadoPedido;
     IonLabel,
     IonIcon,
     IonModal,
-    SafeResourceUrlPipe,
     IonToast,
     AcordeonComponent,
+    VisorPdfComponent,
   ],
 })
 export class AdministracionPage {

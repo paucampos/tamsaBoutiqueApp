@@ -1,0 +1,54 @@
+
+:host {
+  display: block;
+  width: 100%;
+}
+
+.visor-pdf {
+  width: 100%;
+}
+
+.contenedor-pdf {
+  background: #ffffff;
+  border: 1px solid var(--tamsa-borde);
+  border-radius: 8px;
+  overflow: auto;
+  max-height: 60vh;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.controles-pdf {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 16px;
+
+  span {
+    font-size: 13px;
+    color: var(--tamsa-suave);
+    white-space: nowrap;
+  }
+
+  ion-button {
+    margin: 0;
+    font-size: 12px;
+  }
+}
+
+.mensaje {
+  text-align: center;
+  padding: 24px 0;
+}
+
+.error-pdf {
+  color: #b3261e;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
