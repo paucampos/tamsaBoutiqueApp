@@ -10,6 +10,10 @@ import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular';
 
 import { AppComponent } from './app/app.component';
 import { routes } from './app/app.routes';
+import { register } from 'swiper/element/bundle';
+
+// se registra el componente para usar el swiper
+register();
 
 bootstrapApplication(AppComponent, {
   providers: [
