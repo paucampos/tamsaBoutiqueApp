@@ -93,13 +93,16 @@
         </div>
       </div>
 
-      @if (!pedido.comprobanteId) {
+      @if (pedido.comprobanteId) {
+      <ion-button expand="block" fill="outline" (click)="verComprobante(pedido.comprobanteId)">
+        Ver comprobante
+      </ion-button>
+      } @else {
       <p class="suave aviso-comprobante">
         Este pedido fue generado en una versión anterior. El archivo original no está disponible.
       </p>
       }
     </article>
-
     } @empty {
 
     <section class="estado-vacio">
@@ -112,12 +115,64 @@
       }
     </section>
 
-    }
-  } @else {
+    } } @else {
     <section class="estado-vacio">
       <h2>Acceso restringido</h2>
       <p class="suave">Esta sección solo está disponible para administradores.</p>
     </section>
-  }
+    }
   </main>
 </ion-content>
+
+<!-- Modal -->
+
+<ion-modal
+  [isOpen]="modalAbierto()"
+  (didDismiss)="limpiarComprobante()"
+  (ionModalDidDismiss)="modalAbierto.set(false)"
+>
+  <ng-template>
+    <ion-content class="modal-comprobante">
+      <section class="contenido-modal">
+        <div class="fila encabezado-modal">
+          <h2>Comprobante de transferencia</h2>
+
+          <ion-button
+            fill="clear"
+            (click)="cerrarComprobante()"
+          >
+            Cerrar
+          </ion-button>
+        </div>
+
+        @if (cargandoComprobante()) {
+          <p class="suave">
+            Cargando comprobante...
+          </p>
+        } @else if (errorComprobante()) {
+          <p class="error-comprobante" role="alert">
+            {{ errorComprobante() }}
+          </p>
+        } @else if (urlComprobante(); as url) {
+          <p class="suave nombre-archivo">
+            {{ nombreComprobante() }}
+          </p>
+
+          @if (tipoComprobante().startsWith('image/')) {
+            <img
+              [src]="url"
+              [alt]="'Comprobante ' + nombreComprobante()"
+              class="vista-comprobante"
+            />
+          } @else if (tipoComprobante() === 'application/pdf') {
+            <iframe
+              [src]="url | safeResourceUrl"
+              title="Comprobante en PDF"
+              class="vista-pdf"
+            ></iframe>
+          }
+        }
+      </section>
+    </ion-content>
+  </ng-template>
+</ion-modal>
