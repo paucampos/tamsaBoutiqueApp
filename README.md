@@ -24,7 +24,7 @@ Esta entrega corresponde a la Unidad 4, Parte A, del Taller de Dispositivos Móv
 Clona la rama de entrega, instala las dependencias e inicia el servidor de desarrollo:
 
 ```bash
-git clone https://github.com/paucampos/tamsaBoutiqueApp.git
+git clone --branch Trabajo4PaulaCampos https://github.com/paucampos/tamsaBoutiqueApp.git
 cd tamsaBoutiqueApp
 npm ci
 npm start
