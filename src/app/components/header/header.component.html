@@ -6,24 +6,16 @@
       </ion-buttons>
     } @else if (backHref(); as destino) {
       <ion-buttons slot="start">
-        <ion-back-button
-          [defaultHref]="destino"
-          text=""
-          aria-label="Volver">
-        </ion-back-button>
+        <ion-back-button [defaultHref]="destino" text="" aria-label="Volver"> </ion-back-button>
       </ion-buttons>
     }
 
     <ion-title [class.marca]="brand()">{{ title() }}</ion-title>
 
-    @if (showOrders()) {
+    @if (showOrders() && perfilService.esUsuario()) {
       <ion-buttons slot="end">
         <ion-button routerLink="/mis-pedidos" aria-label="Ir a Mis pedidos">
-          <ion-icon
-            slot="icon-only"
-            name="bag-handle-outline"
-            aria-hidden="true">
-          </ion-icon>
+          <ion-icon slot="icon-only" name="bag-handle-outline" aria-hidden="true"> </ion-icon>
         </ion-button>
       </ion-buttons>
     }

@@ -1,5 +1,101 @@
-<app-header title="Perfil" backHref="/inicio" />
+<app-header title="Mi perfil" backHref="/inicio" />
 
-<ion-content >
-  <ion-title class="tienda" size="large">perfil</ion-title>
+<ion-content>
+  <main class="tienda">
+    <!-- Identificación del perfil -->
+    <section class="perfil-encabezado">
+      <div class="perfil-avatar">
+        <ion-icon
+          [name]="perfilService.esAdmin()
+            ? 'shield-checkmark-outline'
+            : 'person-outline'"
+          aria-hidden="true"
+        />
+      </div>
+
+      <h1>{{ perfilService.perfilActivo().nombre }}</h1>
+
+      <span class="perfil-rol" [class.admin]="perfilService.esAdmin()">
+        {{ perfilService.esAdmin() ? 'Administrador' : 'Cliente' }}
+      </span>
+    </section>
+
+    <!-- Información personal -->
+    <section class="recuadro perfil-datos">
+      <h2>Datos del perfil</h2>
+
+      <div class="dato-perfil">
+        <ion-icon name="person-outline" />
+        <div>
+          <span class="suave">Nombre</span>
+          <strong> {{ perfilService.perfilActivo().nombre }} </strong>
+        </div>
+      </div>
+
+      <div class="dato-perfil">
+        <ion-icon name="mail-outline" />
+        <div>
+          <span class="suave">Correo electrónico</span>
+          <strong> {{ perfilService.perfilActivo().email }} </strong>
+        </div>
+      </div>
+
+      <div class="dato-perfil">
+        <ion-icon name="call-outline" />
+        <div>
+          <span class="suave">Teléfono</span>
+          <strong> {{ perfilService.perfilActivo().telefono }} </strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Selector de perfil -->
+    <section class="recuadro selector-perfil">
+      <h2>Cambiar perfil</h2>
+
+      <p class="suave">Selecciona el perfil que deseas utilizar durante la demostración.</p>
+
+      <ion-select
+        label="Perfil activo"
+        labelPlacement="stacked"
+        interface="popover"
+        fill="outline"
+        [value]="perfilService.rolActivo()"
+        (ionChange)="cambiarPerfil($event.detail.value)"
+      >
+        <ion-select-option value="user"> Cliente </ion-select-option>
+
+        <ion-select-option value="admin"> Administrador </ion-select-option>
+      </ion-select>
+    </section>
+
+    <!-- Permisos del perfil -->
+    <section class="recuadro permisos-perfil">
+      <h2>Funciones disponibles</h2>
+
+      @if (perfilService.esAdmin()) {
+      <ul>
+        <li>Consultar el catálogo y stock.</li>
+        <li>Consultar todos los pedidos.</li>
+        <li>Revisar comprobantes de transferencia.</li>
+        <li>Confirmar o rechazar pagos.</li>
+      </ul>
+      } @else {
+      <ul>
+        <li>Consultar el catálogo.</li>
+        <li>Reservar productos.</li>
+        <li>Adjuntar comprobantes de transferencia.</li>
+        <li>Consultar el estado de mis pedidos.</li>
+      </ul>
+      }
+    </section>
+
+    <!-- Aviso de demostración -->
+    <div class="aviso-demo">
+      <ion-icon name="information-circle-outline" />
+      <p>
+        Los perfiles son ficticios y se utilizan exclusivamente para demostrar las funcionalidades de la aplicación.
+      </p>
+    </div>
+  </main>
 </ion-content>

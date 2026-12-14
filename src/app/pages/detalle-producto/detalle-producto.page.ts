@@ -2,14 +2,13 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IonContent, IonButton, IonIcon, IonToast } from '@ionic/angular';
-
 import { clp, productos, TiendaDemo } from '../../utils/tienda-demo';
-
 import { HeaderComponent } from '../../components/header/header.component';
 import { CarruselImagenesComponent } from '../../components/carrusel-imagenes/carrusel-imagenes.component';
 import { Producto, VarianteProducto } from '../../interfaces/producto.interface';
 import { addIcons } from 'ionicons';
-import { addOutline, removeOutline } from 'ionicons/icons';
+import { addOutline, removeOutline, informationCircleOutline } from 'ionicons/icons';
+import { PerfilService } from '../../services/perfil.service';
 
 @Component({
   selector: 'app-detalle-producto',
@@ -19,6 +18,7 @@ import { addOutline, removeOutline } from 'ionicons/icons';
 })
 export class DetalleProductoPage {
   private readonly ruta = inject(ActivatedRoute);
+  readonly perfilService = inject(PerfilService);
 
   private readonly parametros = toSignal(this.ruta.paramMap, {
     initialValue: this.ruta.snapshot.paramMap,
@@ -78,12 +78,12 @@ export class DetalleProductoPage {
     return talla ? this.obtenerStockTalla(talla.nombre) : 0;
   });
 
-  readonly puedeReservar = computed(
-    () =>
-      !!this.varianteSeleccionada() &&
-      !!this.tallaSeleccionada() &&
-      this.cantidad() > 0 &&
-      this.cantidad() <= this.stockDisponible(),
+  readonly puedeReservar = computed(() =>
+    this.perfilService.esUsuario() &&
+    !!this.varianteSeleccionada() &&
+    !!this.tallaSeleccionada() &&
+    this.cantidad() > 0 &&
+    this.cantidad() <= this.stockDisponible(),
   );
 
   readonly cantidad = signal(1);
@@ -93,7 +93,7 @@ export class DetalleProductoPage {
   readonly toastColor = signal<'success' | 'danger'>('success');
 
   constructor() {
-    addIcons({ addOutline, removeOutline });
+    addIcons({ addOutline, removeOutline, informationCircleOutline });
   }
 
   seleccionarVariante(variante: VarianteProducto) {
@@ -123,7 +123,7 @@ export class DetalleProductoPage {
 
     const talla = this.tallas().find((item) => item.nombre === nombre);
 
-    if (!talla || this.obtenerStockTalla(nombre) <= 0) {
+    if (!talla || (this.perfilService.esUsuario() && this.obtenerStockTalla(nombre) <= 0)) {
       return;
     }
 

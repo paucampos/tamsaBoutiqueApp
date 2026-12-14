@@ -1,5 +1,6 @@
 import type { Routes } from '@angular/router';
 import { TabsPage } from './components/tabs.component';
+import { rolGuard } from './guards/rol.guard';
 
 export const routes: Routes = [
   {
@@ -22,6 +23,7 @@ export const routes: Routes = [
       },
       {
         path: 'mis-pedidos',
+        canActivate: [rolGuard('user')],
         loadComponent: () => import('./pages/mis-pedidos/mis-pedidos.page').then((m) => m.MisPedidosPage),
       },
       {

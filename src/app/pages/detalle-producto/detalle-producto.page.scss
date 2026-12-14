@@ -96,4 +96,24 @@
       text-decoration: line-through;
     }
   }
+
+  .aviso-administrador {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 24px;
+    background: var(--tamsa-rosa);
+
+    ion-icon {
+      font-size: 22px;
+      color: var(--tamsa-marron);
+      flex-shrink: 0;
+    }
+
+    p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+  }
 }

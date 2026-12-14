@@ -44,7 +44,7 @@
       <ion-button
         size="small"
         [fill]="tallaSeleccionada()?.nombre === talla.nombre ? 'solid' : 'outline'"
-        [disabled]="obtenerStockTalla(talla.nombre) <= 0"
+        [disabled]="perfilService.esUsuario() && obtenerStockTalla(talla.nombre) <= 0"
         [attr.aria-pressed]="tallaSeleccionada()?.nombre === talla.nombre"
         (click)="seleccionarTalla(talla.nombre)"
       >
@@ -67,45 +67,65 @@
     } } @else {
     <p class="suave ayuda-seleccion">Selecciona un color para conocer las tallas disponibles.</p>
     } @if (tallaSeleccionada() && stockDisponible() > 0) {
-    <div class="cantidad-producto">
-      <p>Cantidad</p>
+      @if ( perfilService.esUsuario() && tallaSeleccionada() &&
+      stockDisponible() > 0 ) {
+      <div class="cantidad-producto">
+        <p>Cantidad</p>
 
-      <div class="selector-cantidad">
-        <ion-button
-          fill="outline"
-          size="small"
-          aria-label="Disminuir cantidad"
-          [disabled]="cantidad() <= 1"
-          (click)="disminuirCantidad()"
-        >
-          <ion-icon slot="icon-only" name="remove-outline" />
-        </ion-button>
+        <div class="selector-cantidad">
+          <ion-button
+            fill="outline"
+            size="small"
+            aria-label="Disminuir cantidad"
+            [disabled]="cantidad() <= 1"
+            (click)="disminuirCantidad()"
+          >
+            <ion-icon slot="icon-only" name="remove-outline" />
+          </ion-button>
 
-        <span aria-live="polite"> {{ cantidad() }} </span>
+          <span aria-live="polite"> {{ cantidad() }} </span>
 
-        <ion-button
-          fill="outline"
-          size="small"
-          aria-label="Incrementar cantidad"
-          [disabled]="cantidad() >= stockDisponible()"
-          (click)="incrementarCantidad()"
-        >
-          <ion-icon slot="icon-only" name="add-outline" />
-        </ion-button>
+          <ion-button
+            fill="outline"
+            size="small"
+            aria-label="Incrementar cantidad"
+            [disabled]="cantidad() >= stockDisponible()"
+            (click)="incrementarCantidad()"
+          >
+            <ion-icon slot="icon-only" name="add-outline" />
+          </ion-button>
+        </div>
+
+        <p class="subtotal-producto">
+          Subtotal:
+          <strong> {{ clp(item.precio * cantidad()) }} </strong>
+        </p>
       </div>
-
-      <p class="subtotal-producto">
-        Subtotal:
-        <strong> {{ clp(item.precio * cantidad()) }} </strong>
-      </p>
-    </div>
+      }
     }
 
     <!-- Reserva -->
-    <ion-button expand="block" [disabled]="!puedeReservar()" (click)="reservar(item)"> Reservar producto </ion-button>
+    @if (perfilService.esUsuario()) {
+      <ion-button
+        expand="block"
+        [disabled]="!puedeReservar()"
+        (click)="reservar(item)"
+      >
+        Reservar producto
+      </ion-button>
     } @else {
-    <p>Este producto no está disponible.</p>
-    <ion-button routerLink="/catalogo"> Volver al catálogo </ion-button>
+      <section class="recuadro aviso-administrador">
+        <ion-icon name="information-circle-outline" />
+
+        <p>
+          Estás consultando este producto como administrador.
+          Las reservas solo están disponibles para clientes.
+        </p>
+      </section>
+    }
+    } @else {
+      <p>Este producto no está disponible.</p>
+      <ion-button routerLink="/catalogo"> Volver al catálogo </ion-button>
     }
   </main>
 </ion-content>

@@ -1,0 +1,130 @@
+:host {
+  .perfil-encabezado {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 20px 0 28px;
+    gap: 10px;
+
+    h1 {
+      font-size: 22px;
+      margin: 0;
+    }
+  }
+
+  .perfil-avatar {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: var(--tamsa-rosa);
+    display: grid;
+    place-items: center;
+
+    ion-icon {
+      font-size: 42px;
+      color: var(--tamsa-marron);
+    }
+  }
+
+  .perfil-rol {
+    background: var(--tamsa-rosa);
+    color: var(--tamsa-marron);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+
+    &.admin {
+      background: var(--tamsa-marron);
+      color: #ffffff;
+    }
+  }
+
+  .perfil-datos,
+  .selector-perfil,
+  .permisos-perfil {
+    margin-bottom: 16px;
+
+    h2 {
+      font-size: 17px;
+      margin: 0 0 16px;
+    }
+  }
+
+  .dato-perfil {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 0;
+
+    &:not(:last-child) {
+      border-bottom: 1px solid var(--tamsa-borde);
+    }
+
+    ion-icon {
+      font-size: 22px;
+      color: var(--tamsa-marron);
+      flex-shrink: 0;
+    }
+
+    div {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    span {
+      font-size: 12px;
+    }
+
+    strong {
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .selector-perfil {
+    p {
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    ion-select {
+      width: 100%;
+      --border-color: var(--tamsa-borde);
+      --border-radius: 8px;
+      --highlight-color-focused: var(--tamsa-marron);
+    }
+  }
+
+  .permisos-perfil {
+    ul {
+      padding-left: 20px;
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+  }
+
+  .aviso-demo {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: var(--tamsa-suave);
+    padding: 8px 4px;
+
+    ion-icon {
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    p {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+  }
+}

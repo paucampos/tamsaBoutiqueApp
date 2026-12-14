@@ -2,7 +2,7 @@
 <ion-menu menuId="menu-principal" contentId="main-content" side="start" type="overlay">
   <ion-header>
     <ion-toolbar>
-      <ion-title>Menú</ion-title>
+      <ion-title> {{ perfilService.esAdmin() ? 'Administración' : 'Menú' }}</ion-title>
     </ion-toolbar>
   </ion-header>
 
@@ -18,10 +18,12 @@
         <ion-label>Catálogo</ion-label>
       </ion-item>
 
+      @if (perfilService.esUsuario()) {
       <ion-item button detail="false" (click)="navegar('/mis-pedidos')">
         <ion-icon name="bag-handle-outline" slot="start" />
         <ion-label>Mis pedidos</ion-label>
       </ion-item>
+      }
 
       <ion-item button detail="false" (click)="navegar('/perfil')">
         <ion-icon name="person-outline" slot="start" />

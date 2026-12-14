@@ -1,4 +1,4 @@
-import { booleanAttribute, Component, input } from '@angular/core';
+import { booleanAttribute, Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   IonBackButton,
@@ -12,6 +12,7 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { bagHandleOutline } from 'ionicons/icons';
+import { PerfilService } from '../../services/perfil.service';
 
 @Component({
   selector: 'app-header',
@@ -35,6 +36,7 @@ export class HeaderComponent {
   readonly showOrders = input(false, { transform: booleanAttribute });
   readonly showMenu = input(false, { transform: booleanAttribute });
   readonly brand = input(false, { transform: booleanAttribute });
+  readonly perfilService = inject(PerfilService);
 
   constructor() {
     addIcons({ bagHandleOutline });

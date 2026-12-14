@@ -18,6 +18,7 @@ import { addIcons } from 'ionicons';
 import { homeOutline, searchOutline, bagHandleOutline, personOutline } from 'ionicons/icons';
 import { clp, foto, productos } from '../../utils/tienda-demo';
 import { HeaderComponent } from '../../components/header/header.component';
+import { PerfilService } from '../../services/perfil.service';
 
 @Component({
   selector: 'app-inicio',
@@ -42,6 +43,7 @@ import { HeaderComponent } from '../../components/header/header.component';
 export class InicioPage {
   private readonly router = inject(Router);
   private readonly menuController = inject(MenuController);
+  readonly perfilService = inject(PerfilService);
 
   readonly destacados = productos.slice(0, 2);
   readonly clp = clp;
