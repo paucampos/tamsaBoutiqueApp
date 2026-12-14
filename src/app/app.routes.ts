@@ -34,7 +34,12 @@ export const routes: Routes = [
         path: 'perfil',
         loadComponent: () => import('./pages/perfil/perfil.page').then((m) => m.PerfilPage),
       },
+      {
+        path: 'administracion',
+        loadComponent: () => import('./pages/administracion/administracion.page').then((m) => m.AdministracionPage),
+      },
     ],
   },
   { path: '**', redirectTo: 'inicio' },
+
 ];

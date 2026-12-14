@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { IonContent, IonIcon, IonSelect, IonSelectOption, IonTitle } from '@ionic/angular';
-
+import { RouterLink } from '@angular/router';
+import { IonButton } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import {
   personOutline,
@@ -17,7 +18,7 @@ import { PerfilService } from '../../services/perfil.service';
   selector: 'app-perfil',
   templateUrl: './perfil.page.html',
   styleUrls: ['./perfil.page.scss'],
-  imports: [IonTitle, HeaderComponent, IonContent, IonIcon, IonSelect, IonSelectOption],
+  imports: [IonTitle, HeaderComponent, IonButton, IonContent, IonIcon, IonSelect, IonSelectOption, RouterLink],
 })
 export class PerfilPage {
   readonly perfilService = inject(PerfilService);

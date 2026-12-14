@@ -13,7 +13,7 @@
         />
       </div>
 
-      <h1>{{ perfilService.perfilActivo().nombre }}</h1>
+      <ion-title>{{ perfilService.perfilActivo().nombre }}</ion-title>
 
       <span class="perfil-rol" [class.admin]="perfilService.esAdmin()">
         {{ perfilService.esAdmin() ? 'Administrador' : 'Cliente' }}
@@ -89,6 +89,12 @@
       </ul>
       }
     </section>
+
+    @if (perfilService.esAdmin()) {
+      <ion-button expand="block" routerLink="/administracion">
+        Gestionar pedidos
+      </ion-button>
+    }
 
     <!-- Aviso de demostración -->
     <div class="aviso-demo">

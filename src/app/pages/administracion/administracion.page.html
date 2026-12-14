@@ -1,0 +1,123 @@
+<app-header title="Administración" backHref="/inicio" />
+
+<ion-content>
+  <main class="tienda">
+    @if (perfilService.esAdmin()) {
+
+    <ion-title>Gestión de pedidos</ion-title>
+    <p class="suave">Consulta los pedidos y revisa los comprobantes de transferencia enviados por los clientes.</p>
+
+    <!-- Resumen de pedidos -->
+    <section class="resumen-administracion">
+      <article class="indicador pendiente">
+        <ion-icon name="time-outline" />
+        <strong>{{ pendientes() }}</strong>
+        <span>En revisión</span>
+      </article>
+
+      <article class="indicador confirmado">
+        <ion-icon name="checkmark-circle-outline" />
+        <strong>{{ confirmados() }}</strong>
+        <span>Confirmados</span>
+      </article>
+
+      <article class="indicador rechazado">
+        <ion-icon name="close-circle-outline" />
+        <strong>{{ rechazados() }}</strong>
+        <span>Rechazados</span>
+      </article>
+    </section>
+
+    <!-- Filtros -->
+    <ion-segment [value]="filtro()" [scrollable]="true" (ionChange)="cambiarFiltro($event.detail.value)">
+      @for (opcion of filtros; track opcion.valor) {
+      <ion-segment-button [value]="opcion.valor">
+        <ion-label>{{ opcion.etiqueta }}</ion-label>
+      </ion-segment-button>
+      }
+    </ion-segment>
+
+    <p class="suave cantidad-pedidos">
+      {{ pedidosFiltrados().length }} {{ pedidosFiltrados().length === 1 ? 'pedido encontrado' : 'pedidos encontrados'
+      }}
+    </p>
+
+    <!-- Listado de pedidos -->
+    @for (pedido of pedidosFiltrados(); track pedido.id) {
+
+    <article class="recuadro pedido-admin">
+      <div class="fila encabezado-pedido">
+        <strong> Pedido #{{ pedido.id.slice(0, 8).toUpperCase() }} </strong>
+        <span class="estado-pedido" [class]="pedido.estado"> {{ obtenerEstado(pedido.estado) }} </span>
+      </div>
+
+      <p class="suave fecha-pedido">{{ pedido.fecha | date:'dd/MM/yyyy HH:mm' }}</p>
+
+      <div class="datos-cliente">
+        <span class="suave">Cliente</span>
+        <strong>Cliente de prueba</strong>
+        <span class="suave"> {{ pedido.usuarioId ?? 'user-001' }} </span>
+      </div>
+
+      <!-- Productos -->
+      <div class="productos-pedido">
+        @for (linea of pedido.lineas; track linea.clave) {
+        <div class="producto-pedido">
+          <div>
+            <strong>{{ linea.producto.nombre }}</strong>
+            <p class="suave">{{ linea.color }} · Talla {{ linea.talla }}</p>
+            <p class="suave">Cantidad: {{ linea.cantidad }}</p>
+          </div>
+
+          <strong> {{ clp(linea.producto.precio * linea.cantidad) }} </strong>
+        </div>
+        }
+      </div>
+
+      <p class="fila suave">
+        <span>Unidades</span>
+        <span>{{ pedido.unidades }}</span>
+      </p>
+
+      <p class="fila total">
+        <span>Total del pedido</span>
+        <strong>{{ clp(pedido.total) }}</strong>
+      </p>
+
+      <!-- Comprobante -->
+      <div class="comprobante-pedido">
+        <ion-icon name="document-text-outline" />
+        <div>
+          <span class="suave">Comprobante</span>
+          <strong>{{ pedido.comprobante }}</strong>
+        </div>
+      </div>
+
+      @if (!pedido.comprobanteId) {
+      <p class="suave aviso-comprobante">
+        Este pedido fue generado en una versión anterior. El archivo original no está disponible.
+      </p>
+      }
+    </article>
+
+    } @empty {
+
+    <section class="estado-vacio">
+      <ion-icon name="clipboard-outline" />
+      <h2>No hay pedidos</h2>
+      <p class="suave">No se encontraron pedidos para el estado seleccionado.</p>
+
+      @if (filtro() !== 'todos') {
+      <ion-button fill="outline" (click)="cambiarFiltro('todos')"> Ver todos los pedidos </ion-button>
+      }
+    </section>
+
+    }
+  } @else {
+    <section class="estado-vacio">
+      <h2>Acceso restringido</h2>
+      <p class="suave">Esta sección solo está disponible para administradores.</p>
+    </section>
+  }
+  </main>
+</ion-content>

@@ -23,6 +23,11 @@
         <ion-icon name="bag-handle-outline" slot="start" />
         <ion-label>Mis pedidos</ion-label>
       </ion-item>
+      } @else {
+      <ion-item button detail="false" (click)="navegar('/administracion')">
+        <ion-icon name="clipboard-outline" slot="start" />
+        <ion-label>Gestionar pedidos</ion-label>
+      </ion-item>
       }
 
       <ion-item button detail="false" (click)="navegar('/perfil')">

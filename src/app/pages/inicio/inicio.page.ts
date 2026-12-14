@@ -15,7 +15,7 @@ import {
   MenuController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { homeOutline, searchOutline, bagHandleOutline, personOutline } from 'ionicons/icons';
+import { homeOutline, searchOutline, bagHandleOutline, personOutline, clipboardOutline } from 'ionicons/icons';
 import { clp, foto, productos } from '../../utils/tienda-demo';
 import { HeaderComponent } from '../../components/header/header.component';
 import { PerfilService } from '../../services/perfil.service';
@@ -55,6 +55,7 @@ export class InicioPage {
       searchOutline,
       bagHandleOutline,
       personOutline,
+      clipboardOutline,
     });
   }
 

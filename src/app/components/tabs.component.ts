@@ -25,11 +25,17 @@ export class TabsPage {
   readonly tabs = computed(() => [
     { tab: 'inicio', label: 'Inicio', icon: 'home-outline' },
     { tab: 'catalogo', label: 'Catálogo', icon: 'search-outline' },
-    ...(!this.perfilService.esAdmin()
-      ? [
-          { tab: 'mis-pedidos', label: 'Mis pedidos', icon: 'bag-handle-outline' },
-        ]
-      : []),
+    this.perfilService.esAdmin()
+    ? {
+        tab: 'administracion',
+        label: 'Pedidos',
+        icon: 'clipboard-outline',
+      }
+    : {
+        tab: 'mis-pedidos',
+        label: 'Mis pedidos',
+        icon: 'bag-handle-outline',
+      },
     { tab: 'perfil', label: 'Perfil', icon: 'person-outline' },
   ]);
 

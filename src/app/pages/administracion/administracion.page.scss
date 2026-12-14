@@ -1,0 +1,157 @@
+:host {
+  .tienda h1 {
+    margin-bottom: 8px;
+  }
+
+  .resumen-administracion {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 24px 0;
+  }
+
+  .indicador {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px 4px;
+    border-radius: 12px;
+    text-align: center;
+
+    ion-icon {
+      font-size: 25px;
+    }
+
+    strong {
+      font-size: 26px;
+    }
+
+    span {
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    &.pendiente {
+      background: #fff0d9;
+      color: #946219;
+    }
+
+    &.confirmado {
+      background: #e4efe5;
+      color: #39734a;
+    }
+
+    &.rechazado {
+      background: #f8e4e4;
+      color: #a53b3b;
+    }
+  }
+
+  .cantidad-pedidos {
+    font-size: 13px;
+    margin: 16px 0;
+  }
+
+  .pedido-admin {
+    margin-bottom: 20px;
+  }
+
+  .encabezado-pedido {
+    flex-wrap: wrap;
+    gap: 8px;
+
+    strong {
+      font-size: 14px;
+    }
+  }
+
+  .fecha-pedido {
+    font-size: 12px;
+    margin: 8px 0 16px;
+  }
+
+  .datos-cliente {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px;
+    background: var(--tamsa-fondo);
+    border-radius: 8px;
+
+    span {
+      font-size: 12px;
+    }
+
+    strong {
+      font-size: 14px;
+    }
+  }
+
+  .productos-pedido {
+    margin: 16px 0;
+  }
+
+  .producto-pedido {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--tamsa-borde);
+
+    strong {
+      font-size: 13px;
+    }
+
+    p {
+      font-size: 12px;
+      margin: 4px 0;
+    }
+  }
+
+  .comprobante-pedido {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--tamsa-fondo);
+    border: 1px solid var(--tamsa-borde);
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 16px;
+
+    ion-icon {
+      color: var(--tamsa-marron);
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+
+    div {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    span {
+      font-size: 12px;
+    }
+
+    strong {
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .aviso-comprobante {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .estado-vacio ion-icon {
+    font-size: 44px;
+    color: var(--tamsa-marron);
+    margin-bottom: 12px;
+  }
+}
