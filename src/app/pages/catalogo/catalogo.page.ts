@@ -1,7 +1,6 @@
 import { Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { IonButton, IonContent, IonImg, IonLabel, IonSearchbar, IonSegment, IonSegmentButton } from '@ionic/angular';
-
+import { IonButton, IonContent, IonLabel, IonSearchbar, IonSegment, IonSegmentButton } from '@ionic/angular';
 import { clp, productos, imagenPrincipal } from '../../utils/tienda-demo';
 import { HeaderComponent } from '../../components/header/header.component';
 
@@ -9,17 +8,7 @@ import { HeaderComponent } from '../../components/header/header.component';
   selector: 'app-catalogo',
   templateUrl: './catalogo.page.html',
   styleUrls: ['./catalogo.page.scss'],
-  imports: [
-    HeaderComponent,
-    RouterLink,
-    IonButton,
-    IonContent,
-    IonImg,
-    IonLabel,
-    IonSearchbar,
-    IonSegment,
-    IonSegmentButton,
-  ],
+  imports: [HeaderComponent, RouterLink, IonButton, IonContent, IonLabel, IonSearchbar, IonSegment, IonSegmentButton],
 })
 export class CatalogoPage {
   readonly categorias = ['Todo', 'Poleras', 'Polerones', 'Sweaters', 'Faldas', 'Accesorios'];

@@ -55,12 +55,11 @@ Este comando ejecuta `ionic build`. Los archivos compilados se generan en `www/`
 
 | Componente | Aplicación |
 | --- | --- |
-| `ion-img` | Visualización de fotografías del catálogo con carga diferida, reduciendo la carga inicial de recursos. |
 | `ion-toast` | Retroalimentación al agregar productos a la reserva, mediante mensajes temporales de éxito o error. |
 | `ion-searchbar` | Búsqueda de productos por nombre, con un intervalo de espera de 300 ms antes de procesar la entrada. |
 | `ion-segment` y `ion-segment-button` | Aplicación de filtros por categoría en el catálogo y separación entre reserva activa e historial de pedidos. |
 
-El uso de estos componentes complementa los elementos de navegación y estructura incorporados en la Unidad 3. En particular, `ion-img` e `ion-toast` constituyen dos incorporaciones de esta etapa.
+El uso de estos componentes complementa los elementos de navegación y estructura incorporados en la Unidad 3. En particular, `ion-segment` e `ion-toast` constituyen dos incorporaciones de esta etapa.
 
 ### Componentes reutilizables
 
@@ -101,7 +100,7 @@ El servicio `TiendaDemo` centraliza la reserva activa, el historial de pedidos y
 
 | Dificultad | Solución aplicada |
 | --- | --- |
-| Mostrar el catálogo sin cargar todos los productos simultáneamente. | Se implementó una visualización progresiva de cuatro productos por página y carga diferida de imágenes mediante `ion-img`. |
+| Mostrar el catálogo sin cargar todos los productos simultáneamente. | Se implementó una visualización progresiva de cuatro productos por página y carga diferida de imágenes mediante `img`. |
 | Gestionar diferentes fotografías, colores, tallas y cantidades de stock para un mismo producto. | Se definieron interfaces de productos, variantes y tallas, y se organizaron las imágenes por categoría, producto y color. |
 | Actualizar las fotografías al cambiar el color seleccionado. | Se creó un componente reutilizable con Swiper que actualiza las imágenes y reinicia el carrusel al cambiar su contenido. |
 | Informar al usuario cuando agrega una prenda sin interrumpir la navegación. | Se incorporó `ion-toast` para mostrar retroalimentación temporal en la ficha del producto. |

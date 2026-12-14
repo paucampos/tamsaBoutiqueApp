@@ -33,7 +33,7 @@
       @for (producto of productosVisibles(); track producto.id) {
       <a class="producto" [routerLink]="['/catalogo', producto.id]">
         <div class="imagen-producto">
-          <ion-img [src]="imagenPrincipal(producto)" [alt]="producto.nombre"> </ion-img>
+          <img [src]="imagenPrincipal(producto)" [alt]="producto.nombre" loading="lazy" decoding="async" />
         </div>
 
         <div class="producto-info">
