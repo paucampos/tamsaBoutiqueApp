@@ -89,4 +89,11 @@
       font-size: 18px;
     }
   }
+
+  .opciones {
+    ion-button[disabled] {
+      opacity: 0.4;
+      text-decoration: line-through;
+    }
+  }
 }

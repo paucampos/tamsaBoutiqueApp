@@ -44,7 +44,7 @@
       <ion-button
         size="small"
         [fill]="tallaSeleccionada()?.nombre === talla.nombre ? 'solid' : 'outline'"
-        [disabled]="talla.stock <= 0"
+        [disabled]="obtenerStockTalla(talla.nombre) <= 0"
         [attr.aria-pressed]="tallaSeleccionada()?.nombre === talla.nombre"
         (click)="seleccionarTalla(talla.nombre)"
       >

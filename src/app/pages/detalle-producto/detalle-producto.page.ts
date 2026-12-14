@@ -29,7 +29,7 @@ export class DetalleProductoPage {
 
   readonly producto = computed(() => productos.find((producto) => producto.id === this.parametros()?.get('id')));
 
-  readonly tallasConStock = computed(() => this.tallas().some((talla) => talla.stock > 0));
+  readonly tallasConStock = computed(() => this.tallas().some((talla) => this.obtenerStockTalla(talla.nombre) > 0));
 
   private readonly seleccion = signal<{
     productoId: string;
@@ -73,15 +73,9 @@ export class DetalleProductoPage {
   });
 
   readonly stockDisponible = computed(() => {
-    const producto = this.producto();
-    const variante = this.varianteSeleccionada();
     const talla = this.tallaSeleccionada();
 
-    if (!producto || !variante || !talla) {
-      return 0;
-    }
-
-    return this.tienda.obtenerStockDisponible(producto.id, variante.id, talla.nombre);
+    return talla ? this.obtenerStockTalla(talla.nombre) : 0;
   });
 
   readonly puedeReservar = computed(
@@ -121,14 +115,19 @@ export class DetalleProductoPage {
     });
   }
 
-  seleccionarTalla(nombre: string) {
-    this.cantidad.set(1);
+  seleccionarTalla(nombre: string): void {
     const producto = this.producto();
     const variante = this.varianteSeleccionada();
 
-    const talla = this.tallas().find((item) => item.nombre === nombre && item.stock > 0);
+    if (!producto || !variante) return;
 
-    if (!producto || !variante || !talla) return;
+    const talla = this.tallas().find((item) => item.nombre === nombre);
+
+    if (!talla || this.obtenerStockTalla(nombre) <= 0) {
+      return;
+    }
+
+    this.cantidad.set(1);
 
     this.seleccion.set({
       productoId: producto.id,
@@ -168,5 +167,14 @@ export class DetalleProductoPage {
     if (this.cantidad() > 1) {
       this.cantidad.update((cantidad) => cantidad - 1);
     }
+  }
+
+  obtenerStockTalla(talla: string): number {
+    const producto = this.producto();
+    const variante = this.varianteSeleccionada();
+
+    if (!producto || !variante) return 0;
+
+    return this.tienda.obtenerStockDisponible(producto.id, variante.id, talla);
   }
 }
