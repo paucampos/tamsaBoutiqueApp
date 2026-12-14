@@ -2,36 +2,58 @@
 
 <ion-content>
   <main class="tienda">
+    <h1>Nuestras prendas</h1>
+    <p class="suave">Descubre nuestra colección y encuentra tus favoritos.</p>
+
+    <!-- Búsqueda -->
     <ion-searchbar
       aria-label="Buscar prendas"
       placeholder="Buscar prendas..."
-      (ionInput)="busqueda.set($event.detail.value ?? '')">
+      [debounce]="300"
+      [value]="busqueda()"
+      (ionInput)="buscar($event.detail.value)"
+    >
     </ion-searchbar>
 
-    <div class="opciones">
+    <!-- Filtros por categoría -->
+    <ion-segment [value]="categoria()" [scrollable]="true" (ionChange)="filtrar($event.detail.value?.toString())">
       @for (opcion of categorias; track opcion) {
-        <ion-button
-          size="small"
-          [fill]="categoria() === opcion ? 'solid' : 'clear'"
-          [attr.aria-pressed]="categoria() === opcion"
-          (click)="categoria.set(opcion)">
-          {{ opcion }}
-        </ion-button>
+      <ion-segment-button [value]="opcion">
+        <ion-label>{{ opcion }}</ion-label>
+      </ion-segment-button>
       }
-    </div>
+    </ion-segment>
 
+    <p class="suave cantidad-productos">
+      {{ resultados().length }} {{ resultados().length === 1 ? 'producto encontrado' : 'productos encontrados' }}
+    </p>
+
+    <!-- Productos -->
     <div class="grilla-prendas">
-      @for (producto of resultados(); track producto.id) {
-        <a [routerLink]="['/catalogo', producto.id]">
-          <div class="foto-prenda" [style.background-image]="foto(producto)"></div>
-          <span>{{ producto.nombre }}</span>
+      @for (producto of productosVisibles(); track producto.id) {
+      <a class="producto" [routerLink]="['/catalogo', producto.id]">
+        <div class="imagen-producto">
+          <ion-img [src]="imagenPrincipal(producto)" [alt]="producto.nombre"> </ion-img>
+        </div>
+
+        <div class="producto-info">
+          <span class="suave">{{ producto.categoria }}</span>
+          <span class="nombre-producto"> {{ producto.nombre }} </span>
           <strong>{{ clp(producto.precio) }}</strong>
-        </a>
+        </div>
+      </a>
       } @empty {
-        <p>No encontramos prendas para esa búsqueda.</p>
+      <div class="sin-resultados">
+        <h2>No encontramos productos</h2>
+        <p class="suave">Prueba con otra búsqueda o categoría.</p>
+        <ion-button fill="clear" (click)="buscar(''); filtrar('Todo')"> Limpiar filtros </ion-button>
+      </div>
       }
     </div>
 
-    <p class="centro suave">{{ resultados().length }} productos</p>
+    <!-- Paginación -->
+    @if (hayMasProductos()) {
+    <ion-button expand="block" fill="outline" class="cargar-mas" (click)="cargarMas()"> Ver más productos </ion-button>
+    }
   </main>
 </ion-content>

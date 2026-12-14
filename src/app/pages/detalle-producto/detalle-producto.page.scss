@@ -1,0 +1,52 @@
+:host {
+  .precio {
+    font-size: 22px;
+    color: var(--tamsa-marron);
+  }
+
+  .opcion-color {
+    width: 36px;
+    height: 36px;
+    border: 3px solid white;
+    border-radius: 50%;
+    cursor: pointer;
+
+    &.seleccionado {
+      outline: 2px solid var(--tamsa-marron);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--tamsa-marron);
+      outline-offset: 3px;
+    }
+  }
+
+  .opciones {
+    gap: 10px;
+  }
+
+  ion-button[fill='outline'] {
+    --background: transparent;
+    --color: var(--tamsa-marron);
+    --border-color: var(--tamsa-marron);
+  }
+
+  .stock-disponible {
+    font-size: 13px;
+    color: #42734d;
+  }
+
+  .stock-agotado {
+    font-size: 13px;
+    color: #a63d40;
+  }
+
+  .ayuda-seleccion {
+    font-size: 13px;
+    margin-block: 12px;
+  }
+
+  ion-button[disabled] {
+    opacity: 0.45;
+  }
+}

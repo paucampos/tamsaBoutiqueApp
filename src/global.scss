@@ -10,20 +10,20 @@
  */
 
 /* Core CSS required for Ionic components to work properly */
-@import "@ionic/angular/css/core.css";
+@import '@ionic/angular/css/core.css';
 
 /* Basic CSS for apps built with Ionic */
-@import "@ionic/angular/css/normalize.css";
-@import "@ionic/angular/css/structure.css";
-@import "@ionic/angular/css/typography.css";
-@import "@ionic/angular/css/display.css";
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/display.css';
 
 /* Optional CSS utils that can be commented out */
-@import "@ionic/angular/css/padding.css";
-@import "@ionic/angular/css/float-elements.css";
-@import "@ionic/angular/css/text-alignment.css";
-@import "@ionic/angular/css/text-transformation.css";
-@import "@ionic/angular/css/flex-utils.css";
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/float-elements.css';
+@import '@ionic/angular/css/text-alignment.css';
+@import '@ionic/angular/css/text-transformation.css';
+@import '@ionic/angular/css/flex-utils.css';
 
 /**
  * Ionic Dark Mode
@@ -45,14 +45,21 @@
   --tamsa-suave: #6c625c;
 }
 
-ion-toolbar, ion-tab-bar {
+ion-toolbar,
+ion-tab-bar {
   --background: var(--tamsa-fondo);
   --color: var(--tamsa-texto);
 }
 
-ion-tab-bar { --border: 1px solid var(--tamsa-borde); }
-ion-tab-button { --color-selected: var(--tamsa-marron); }
-ion-content { --background: var(--tamsa-fondo); }
+ion-tab-bar {
+  --border: 1px solid var(--tamsa-borde);
+}
+ion-tab-button {
+  --color-selected: var(--tamsa-marron);
+}
+ion-content {
+  --background: var(--tamsa-fondo);
+}
 
 .tienda {
   max-width: 540px;
@@ -61,17 +68,31 @@ ion-content { --background: var(--tamsa-fondo); }
   color: var(--tamsa-texto);
 }
 
-.tienda h1, .marca { font-family: Georgia, serif; }
-.marca { color: var(--tamsa-marron); }
-.tienda h1 { font-size: 30px; }
-.tienda h2 { font-size: 17px; }
-.tienda p { line-height: 1.45; }
-.tienda a { color: var(--tamsa-marron); }
+.tienda h1,
+.marca {
+  font-family: Georgia, serif;
+}
+.marca {
+  color: var(--tamsa-marron);
+}
+.tienda h1 {
+  font-size: 30px;
+}
+.tienda h2 {
+  font-size: 17px;
+}
+.tienda p {
+  line-height: 1.45;
+}
+.tienda a {
+  color: var(--tamsa-marron);
+}
 
 .tienda ion-button {
   --background: var(--tamsa-marron);
   --color: white;
   --border-radius: 10px;
+  --border-color: none;
   text-transform: none;
 }
 
@@ -80,7 +101,8 @@ ion-content { --background: var(--tamsa-fondo); }
   --color: var(--tamsa-marron);
 }
 
-.hero, .foto-prenda {
+.hero,
+.foto-prenda {
   background-color: #e8ddd1;
   background-position: center;
   background-size: cover;
@@ -90,15 +112,20 @@ ion-content { --background: var(--tamsa-fondo); }
 .hero {
   min-height: 214px;
   padding: 24px 16px;
-  background-image:
-    linear-gradient(90deg, #faf8f3e8, #faf8f300),
-    url('/assets/productos/coleccion.png');
+  background-image: linear-gradient(90deg, #faf8f3e8, #faf8f300), url('/assets/productos/coleccion.png');
   background-position: center right;
 }
 
-.hero h1 { max-width: 8ch; margin: 8px 0 14px; }
-.foto-prenda { aspect-ratio: 1; }
-.foto-detalle { aspect-ratio: 1.12; }
+.hero h1 {
+  max-width: 8ch;
+  margin: 8px 0 14px;
+}
+.foto-prenda {
+  aspect-ratio: 1;
+}
+.foto-detalle {
+  aspect-ratio: 1.12;
+}
 
 .grilla-prendas {
   display: grid;
@@ -113,16 +140,26 @@ ion-content { --background: var(--tamsa-fondo); }
   text-decoration: none;
 }
 
-.recuadro, .linea-pedido {
+.recuadro,
+.linea-pedido {
   padding: 12px;
   border: 1px solid var(--tamsa-borde);
   border-radius: 12px;
   margin-block: 12px;
 }
 
-.aviso-live { background: var(--tamsa-rosa); }
-.linea-pedido { display: grid; grid-template-columns: 72px 1fr; gap: 12px; }
-.linea-pedido p, .recuadro p { margin-block: 4px; }
+.aviso-live {
+  background: var(--tamsa-rosa);
+}
+.linea-pedido {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 12px;
+}
+.linea-pedido p,
+.recuadro p {
+  margin-block: 4px;
+}
 
 .fila {
   display: flex;
@@ -131,13 +168,38 @@ ion-content { --background: var(--tamsa-fondo); }
   gap: 8px;
 }
 
-.opciones { display: flex; flex-wrap: wrap; gap: 6px; }
-.centro { text-align: center; }
-.suave { color: var(--tamsa-suave); }
-.total { border-top: 1px solid var(--tamsa-borde); padding-top: 14px; }
-.total strong { font-size: 22px; }
-.estado-icono { font-size: 58px; color: var(--tamsa-marron); }
+.opciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.centro {
+  text-align: center;
+}
+.suave {
+  color: var(--tamsa-suave);
+}
+.total {
+  border-top: 1px solid var(--tamsa-borde);
+  padding-top: 14px;
+}
+.total strong {
+  font-size: 22px;
+}
+.estado-icono {
+  font-size: 58px;
+  color: var(--tamsa-marron);
+}
 
-.tienda ion-searchbar { padding-inline: 0; --border-radius: 10px; }
-.tienda ion-segment { --background: #f5eee8; margin-bottom: 12px; }
-.tienda ion-segment-button { --color-checked: var(--tamsa-marron); }
+.tienda ion-searchbar {
+  padding-inline: 0;
+  --border-radius: 10px;
+}
+.tienda ion-segment {
+  --background: #f5eee8;
+  margin-bottom: 12px;
+}
+.tienda ion-segment-button {
+  --color-checked: var(--tamsa-marron);
+}

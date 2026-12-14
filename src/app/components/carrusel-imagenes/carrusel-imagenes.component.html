@@ -1,0 +1,25 @@
+<swiper-container
+  #carrusel
+  slides-per-view="1"
+  space-between="12"
+  speed="300"
+  loop="false"
+  observer="true"
+  observe-parents="true"
+  [attr.pagination]="tieneVariasImagenes()"
+  pagination-clickable="true"
+  [attr.navigation]="tieneVariasImagenes()"
+  keyboard-enabled="true"
+  a11y-enabled="true"
+>
+  @for (imagen of imagenesDisponibles(); track imagen; let i = $index) {
+    <swiper-slide>
+      <!-- loading="lazy" para carga diferida -->
+      <img
+        [src]="rutaImagen(imagen)"
+        [alt]="nombre() + ' - Imagen ' + (i + 1)"
+        [attr.loading]="i === 0 ? 'eager' : 'lazy'"
+      />
+    </swiper-slide>
+  }
+</swiper-container>
