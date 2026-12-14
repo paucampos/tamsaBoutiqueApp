@@ -80,6 +80,33 @@ ion-toast.tamsa-toast {
   }
 }
 
+ion-alert.tamsa-alert {
+  --background: var(--tamsa-fondo);
+  --max-width: 340px;
+
+  .alert-title {
+    color: var(--tamsa-texto);
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .alert-message {
+    color: var(--tamsa-suave);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .alert-button {
+    color: var(--tamsa-marron);
+    text-transform: none;
+    font-weight: 600;
+  }
+
+  .alert-button-role-destructive {
+    color: #b3261e;
+  }
+}
+
 .tienda {
   max-width: 540px;
   margin-inline: auto;

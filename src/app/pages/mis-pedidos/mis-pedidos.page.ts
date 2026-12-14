@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { IonContent, IonButton, IonSegment, IonSegmentButton, IonLabel } from '@ionic/angular';
+import { IonContent, IonButton, IonSegment, IonSegmentButton, IonLabel, AlertController } from '@ionic/angular';
 import { clp, foto, TiendaDemo } from '../../utils/tienda-demo';
 import { HeaderComponent } from '../../components/header/header.component';
 import { EstadoPedido } from '../../interfaces/reserva.interface';
@@ -17,6 +17,8 @@ export class MisPedidosPage {
   readonly tienda = inject(TiendaDemo);
   private readonly comprobanteService = inject(ComprobanteService);
   private readonly perfilService = inject(PerfilService);
+  private readonly alertController = inject(AlertController);
+
   readonly seccion = signal<'reserva' | 'pedidos'>('reserva');
   readonly mostrarTransferencia = signal(false);
   readonly archivo = signal<File | null>(null);
@@ -115,14 +117,41 @@ export class MisPedidosPage {
     this.mostrarTransferencia.set(false);
   }
 
-  quitarProducto(clave: string): void {
-    if (this.enviando()) return;
-
-    const resultado = this.tienda.quitar(clave);
-
-    if (resultado.exitoso) {
-      this.cancelarTransferencia();
+  async quitarProducto(clave: string): Promise<void> {
+    if (this.enviando() || !this.perfilService.esUsuario()) {
+      return;
     }
+
+    const linea = this.tienda.lineas().find((item) => item.clave === clave);
+
+    if (!linea) return;
+
+    const alert = await this.alertController.create({
+      header: 'Quitar producto',
+      message: `¿Deseas quitar ${linea.producto.nombre} (${linea.color}, talla ${linea.talla}) de tu reserva?`,
+      cssClass: 'tamsa-alert',
+      buttons: [
+        {
+          text: 'Cancelar',
+          role: 'cancel',
+        },
+        {
+          text: 'Quitar',
+          role: 'destructive',
+          handler: () => {
+            if (this.enviando()) return;
+
+            const resultado = this.tienda.quitar(clave);
+
+            if (resultado.exitoso) {
+              this.cancelarTransferencia();
+            }
+          },
+        },
+      ],
+    });
+
+    await alert.present();
   }
 
   cambiarCantidad(clave: string, delta: number): void {
