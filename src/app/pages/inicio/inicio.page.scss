@@ -1,0 +1,35 @@
+ion-menu {
+  --width: 280px;
+
+  ion-toolbar {
+    --background: var(--tamsa-marron);
+    --color: #ffffff;
+  }
+
+  ion-content {
+    --background: var(--tamsa-fondo);
+  }
+
+  ion-list {
+    background: transparent;
+    padding: 12px;
+  }
+
+  ion-item {
+    --background: transparent;
+    --color: var(--tamsa-texto);
+    --border-radius: 8px;
+    --min-height: 52px;
+
+    margin-bottom: 4px;
+
+    ion-icon {
+      color: var(--tamsa-marron);
+      font-size: 22px;
+    }
+
+    ion-label {
+      font-size: 15px;
+    }
+  }
+}
